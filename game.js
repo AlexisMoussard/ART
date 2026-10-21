@@ -11,9 +11,9 @@ document.addEventListener('DOMContentLoaded', () => {
      RÉGLAGES — tout ce qui se règle est ici
      ========================================================= */
   const CFG = {
-    gravity: 1800,       // px/s² — plus petit = saut plus flottant
-    jumpPower: 620,      // px/s — force du saut
-    jumpCut: 400,        // relâcher tôt = saut plus court (petit hop)
+    gravity: 3100,       // px/s² — plus petit = saut plus flottant
+    jumpPower: 960,      // px/s — force du saut (hauteur max ≈ jumpPower² / (2 × gravity) ≈ 150 px)
+    jumpCut: 600,        // relâcher tôt = saut plus court (petit hop)
     startSpeed: 300,     // px/s au départ
     maxSpeed: 1500,      // vitesse max
     accel: 8,            // px/s gagnés chaque seconde de jeu
@@ -40,31 +40,45 @@ document.addEventListener('DOMContentLoaded', () => {
       { file: '12_Sol.png', speed: 1, ground: true }
     ],
 
-    // Les bonhommes de la course : at = seconde de jeu où ils arrivent (0 = déjà là au départ,
-    // x0 = leur place à l'écran en fraction de la largeur). Ordre : du plus dynamique au plus calme.
+    // Les bonhommes pixel art de la course, tirés au hasard.
+    // h = hauteur dessinée de l'image entière (s = 1), foot = où sont les pieds dans l'image (0 = haut, 1 = bas),
+    // mood = 'happy' (plutôt au début) ou 'sad' (de plus en plus fréquents au fil de la partie).
+    // Images fixes : file. Animations : folder + prefix + numéro (start, count) à fps images/seconde.
     figureFolder: 'images/',
-    figureExt: '.png',
-    figureH: 95,         // hauteur de référence d'un bonhomme (s = 1)
+    figureH: 105,
     figureDepth: 28,     // profondeur max dans la bande du sol (jamais plus haut que le sol)
     figures: [
-      // départ : une petite foule de poses dynamiques. s = taille, d = proximité (0 = loin, 1 = près)
-      { id: 'HIM_A',   at: 0, x0: 0.24, s: 0.85, d: 0.1 },
-      { id: 'CHEER_A', at: 2, x0: 0.33, s: 1.15, d: 0.9 },
-      { id: 'HIM_A',   at: 10, x0: 0.43, s: 0.70, d: 0.0 },
-      { id: 'CHEER_A', at: 11, x0: 0.52, s: 1.00, d: 0.5 },
-      { id: 'HIM_A',   at: 5, x0: 0.63, s: 1.25, d: 1.0 },
-      { id: 'CHEER_A', at: 8, x0: 0.72, s: 0.80, d: 0.2 },
-      { id: 'HIM_A',   at: 0, x0: 0.82, s: 1.05, d: 0.7 },
-      { id: 'CHEER_A', at: 2, x0: 0.92, s: 0.75, d: 0.05 },
-      // ensuite : de plus en plus calme et tristes
-      { id: 'TIRED_A',     at: 25 },
-      { id: 'DERPESSED_A', at: 50 },
-      { id: 'RESTFUL_A',   at: 80 },
-      { id: 'CHILL_A',     at: 115 }
+      { id: 'YAY',       file: 'YAY.png',       foot: 0.91, mood: 'happy' },
+      { id: 'GOOO',      file: 'GOOO.png',      foot: 0.93, mood: 'happy' },
+      { id: 'DEPRESSED', file: 'DEPRESSED.png', foot: 0.95, mood: 'sad' },
+      { id: 'SLEEP',     file: 'SLEEP.png',     foot: 0.96, mood: 'sad' },
+      { id: 'JOY',  folder: 'JOY_SEQU/',     prefix: 'SPIN.png', start: 160, count: 37, fps: 24, foot: 0.93, mood: 'happy' },
+      { id: 'SPIN', folder: 'SPIN_SEQU/',    prefix: 'SPIN.png', start: 159, count: 20, fps: 24, foot: 0.93, mood: 'happy' },
+      { id: 'REST', folder: 'Restful_sequ/', prefix: 'rest',     start: 120, count: 39, fps: 24, foot: 0.74, mood: 'sad' }
     ],
+    crowdStart: 6,       // bonhommes déjà là au départ, répartis régulièrement sur l'écran
+    crowdGap: [120, 480],// distance de sol (px) entre deux apparitions : plus petit = plus de monde
+    runnerChance: 0.3,   // part des apparitions qui sont des coureurs (même anim de marche que nous)
+    moodTime: 120,       // en secondes : passage progressif de la foule joyeuse à la foule triste
+
+    // Intro : le perso sort du mur. Les images ESC0050 → ESC0240 de images/EXCAPE/ (avant 50 c'est vide,
+    // après 240 il ne bouge plus) sont regroupées dans une seule planche intro_sheet.png, réduites à 200 px :
+    // 2 Mo au lieu de 17 Mo. h / cx / foot calent la dernière image exactement sur la 1re image de la marche :
+    // même taille, même centre, mêmes pieds.
+    intro: {
+      sheet: 'images/game/intro_sheet.png', cols: 16, size: 200,
+      from: 50, to: 240, fps: 30,
+      h: 132, cx: 0.518, foot: 0.94,
+      wallW: 76,         // largeur du mur à gauche : le perso sort de sa face droite
+      transMs: 450       // durée de la transition intro → marche
+    },
+
+    // Triangle glitch : 0,1 % de chance par partie d'apparaître, à un score (years) tiré au hasard.
+    // Pour le tester : ouvre game.html?glitch
+    glitch: { file: 'GLITCH_TRIANGLE_0.0001prct.png', chance: 0.001, years: [10, 300], h: 150, foot: 0.99 },
 
     logicalW: { desktop: 1000, phone: 720 }, // largeur "monde" : plus petit = tout paraît plus gros
-    font: '"Game-Font", sans-serif',
+    font: '"CutePixel", sans-serif',
 
     // Animation : 1 cycle complet par seconde au départ, de plus en plus vite avec la vitesse
     cycleHzStart: 1,
@@ -73,6 +87,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Score "years" : monte de plus en plus vite avec la vitesse (quasi exponentiel)
     yearsPerSec: 1,
     yearsExp: 2,
+
+    // Mort : au choc le monde ralentit jusqu'à l'arrêt, le perso termine sur la pose droite (image `straightFrame` de la marche)
+    die: { ms: 1600, straightFrame: 6 },
+
+    // Code de l'« Expérience acquise » : révélé à l'écran de fin à partir de `years`
+    unlock: { years: 100, code: 'INFINI' },
+    historyLen: 5,       // nombre de derniers résultats gardés
 
     // Fond qui s'assombrit : début à x2, totalement sombre à x4
     darkFrom: 2,
@@ -89,8 +110,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const PINK = '#e65c7b';
   const ACCENT = '#fcd5b0'; // détails des obstacles, lisibles sur le décor
-  const L = { page: [251, 244, 246], bg: [255, 255, 255], fg: [17, 17, 19], mute: [119, 119, 119] };
-  const D = { page: [10, 10, 13], bg: [24, 24, 30], fg: [244, 238, 240], mute: [150, 146, 152] };
+  const L = { page: [184, 111, 90], bg: [255, 255, 255], fg: [255, 255, 255], mute: [119, 119, 119] };
+  const D = { page: [30, 16, 13], bg: [24, 24, 30], fg: [255, 255, 255], mute: [150, 146, 152] };
   const mixC = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -176,7 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     LW = w >= 700 ? CFG.logicalW.desktop : CFG.logicalW.phone;
     scale = w / LW;
-    hud = w >= 700 ? 1 : 0.6;            // textes un peu plus petits sur téléphone
+    hud = w >= 700 ? 1 : 0.7;            // textes un peu plus petits sur téléphone
     u = 1 / scale;                       // 1 px écran en unités du monde (pour textes/traits)
     LH = Math.round(h / scale);
     canvas.width = Math.round(w * dpr);
@@ -198,42 +219,117 @@ document.addEventListener('DOMContentLoaded', () => {
   /* =========================================================
      ÉTAT
      ========================================================= */
-  let state = 'ready'; // 'ready' | 'running' | 'over'
+  let state = 'title'; // 'title' | 'intro' | 'running' | 'dying' (ralenti) | 'over'
+  // le mur finit là où commence l'image d'intro, pour que la fin de l'intro tombe pile sur la marche
+  const WALL_X = CFG.playerX + 54 - CFG.intro.h * CFG.intro.cx;
+  let introT = 0, transT = -1, wallX = WALL_X;
   let elapsed = 0, years = 0, speed = CFG.startSpeed;
   let lift = 0, vy = 0, onGround = true;   // lift = hauteur au-dessus du sol
   let obstacles = [], nextGap = 0;
-  let phase = 0, groundScroll = 0, dark = 0, overAt = 0, best = 0;
+  let phase = 0, groundScroll = 0, dark = 0, overAt = 0, best = 0, dieT = 0, dieSpeed = 0, finalScore = 0, history = [];
   try { best = parseInt(localStorage.getItem('dinoBestYears'), 10) || 0; } catch (e) {}
+  try { history = JSON.parse(localStorage.getItem('dinoHistory')) || []; } catch (e) {}
+  if (!Array.isArray(history)) history = [];
 
   const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  const hint = coarse ? "TOUCHE L'ÉCRAN" : 'ESPACE ou CLIC';
+  const hint = coarse ? 'TAP THE SCREEN' : 'PRESS SPACE OR CLICK';
   const yrs = (n) => `${n} ${n === 1 ? 'YEAR' : 'YEARS'}`;
 
-  function start() {
+  // fromIntro : on garde la foule de l'intro (pas de saut d'image au moment de la transition)
+  function start(fromIntro) {
     state = 'running';
     elapsed = 0; years = 0; phase = 0;
     speed = CFG.startSpeed;
     lift = 0; vy = 0; onGround = true;
     obstacles = [];
     nextGap = 400;
-    resetFigures();
+    if (fromIntro) rollGlitch();
+    else { resetFigures(); wallX = -9999; }
   }
 
+  function startIntro() {
+    state = 'intro';
+    introT = 0;
+    wallX = WALL_X;
+  }
+
+  // fin de l'intro : la course démarre et la transition se joue par-dessus
+  function endIntro() {
+    transT = 0;
+    start(true);
+  }
+
+  // le choc : la partie ne s'arrête pas net, update() ralentit tout jusqu'à l'arrêt puis appelle finishDeath()
   function gameOver() {
+    state = 'dying';
+    dieT = 0;
+    dieSpeed = speed;
+    finalScore = Math.floor(years);
+  }
+
+  function finishDeath() {
     state = 'over';
     overAt = performance.now();
-    const score = Math.floor(years);
-    if (score > best) {
-      best = score;
+    if (finalScore > best) {
+      best = finalScore;
       try { localStorage.setItem('dinoBestYears', String(best)); } catch (e) {}
     }
+    history = [finalScore].concat(history).slice(0, CFG.historyLen);
+    try { localStorage.setItem('dinoHistory', JSON.stringify(history)); } catch (e) {}
+    renderAges();
+  }
+
+  /* =========================================================
+     PANNEAU SOUS LE JEU : périodes de plénitude + code
+     ========================================================= */
+  const ans = (n) => `${n} ${n <= 1 ? 'an' : 'ans'}`;
+  const bestEl = document.getElementById('age-best');
+  const listEl = document.getElementById('age-list');
+  function renderAges() {
+    if (bestEl) bestEl.textContent = best > 0 ? ans(best) : '—';
+    if (listEl) {
+      listEl.textContent = '';
+      history.forEach((n) => {
+        const li = document.createElement('li');
+        li.textContent = ans(n);
+        listEl.appendChild(li);
+      });
+      if (!history.length) {
+        const li = document.createElement('li');
+        li.textContent = '—';
+        listEl.appendChild(li);
+      }
+    }
+  }
+  renderAges();
+
+  const codeForm = document.getElementById('code-form');
+  if (codeForm) {
+    const input = document.getElementById('code-input');
+    const msg = document.getElementById('code-msg');
+    const unlocked = () => { try { return localStorage.getItem('dinoCodeOk') === '1'; } catch (e) { return false; } };
+    const show = () => {
+      if (unlocked()) { msg.textContent = 'Expérience acquise ✓'; input.value = CFG.unlock.code; input.disabled = true; }
+    };
+    show();
+    codeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (input.value.trim().toUpperCase() === CFG.unlock.code) {
+        try { localStorage.setItem('dinoCodeOk', '1'); } catch (err) {}
+        show();
+      } else {
+        msg.textContent = 'Code inconnu';
+      }
+    });
   }
 
   /* =========================================================
      CONTRÔLES (espace, flèche haut, clic, tactile n'importe où)
      ========================================================= */
   function press() {
-    if (state === 'ready') return start();
+    if (state === 'title') return startIntro();
+    if (state === 'intro') return endIntro(); // appuyer pendant l'intro la passe
+    if (state === 'dying') return;
     if (state === 'over') {
       if (performance.now() - overAt > 400) start();
       return;
@@ -249,6 +345,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('input, button')) return; // on tape le code, pas de saut
     if (e.code === 'Space' || e.code === 'ArrowUp') {
       e.preventDefault();
       if (!e.repeat) press();
@@ -258,7 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.code === 'Space' || e.code === 'ArrowUp') release();
   });
   document.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('a')) return; // le lien retour reste cliquable
+    if (e.target.closest('a, .ages')) return; // le lien retour et le panneau restent cliquables
     e.preventDefault();
     press();
   });
@@ -312,34 +409,306 @@ document.addEventListener('DOMContentLoaded', () => {
     light: STONES.map((r) => makeOutline(r, '#fcd5b0'))
   };
 
-  const figs = CFG.figures.map((f) => {
+  /* ---------- la foule : chargement des images ---------- */
+  const loadImg = (path) => {
     const img = new Image();
-    img.src = CFG.figureFolder + f.id + CFG.figureExt;
-    return { ...f, img };
-  });
-  let figLive = [], figDone = [];
+    img.onerror = () => console.warn(`Bonhomme introuvable : ${img.src}`);
+    img.src = path;
+    return img;
+  };
+  const figs = CFG.figures.map((f) => ({
+    ...f,
+    imgs: f.file
+      ? [loadImg(CFG.figureFolder + f.file)]
+      : Array.from({ length: f.count }, (_, i) =>
+          loadImg(CFG.figureFolder + f.folder + f.prefix + String(f.start + i).padStart(4, '0') + '.png'))
+  }));
+  const glitchImg = loadImg(CFG.figureFolder + CFG.glitch.file);
+  const forceGlitch = /[?&]glitch\b/.test(location.search);
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  let crowd = [], nextFig = 0, clock = 0, glitchAt = null, recent = [];
+
+  // tirage d'un bonhomme : joyeux au début, de plus en plus de tristes au fil de la partie.
+  // Les 3 derniers tirés sont exclus : jamais deux mêmes côte à côte.
+  function pickFig() {
+    const t = clamp(elapsed / CFG.moodTime, 0, 1);
+    const weights = figs.map((f) => (recent.includes(f.id) ? 0 : f.mood === 'sad' ? 0.3 + t : 1 - 0.7 * t));
+    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < figs.length; i++) if ((r -= weights[i]) <= 0) return figs[i];
+    return figs[0];
+  }
+
+  // x = position à l'écran ; vx = vitesse propre par rapport au sol (0 = immobile, coureur ≈ notre vitesse)
+  function addFig(x, fromLeft) {
+    const o = { x, s: rand(0.7, 1.25), d: Math.random(), t0: Math.random() * 10, vx: 0 };
+    const lastRunner = recent[recent.length - 1] === 'runner';
+    if (fromLeft || (!lastRunner && Math.random() < CFG.runnerChance)) {
+      // coureur : il court presque aussi vite que nous, donc il recule (ou nous double) lentement
+      o.runner = true;
+      o.vx = fromLeft ? rand(1.08, 1.2) : rand(0.6, 0.85);
+      o.s = rand(0.75, 1);
+      o.ph = Math.random();
+    } else {
+      o.f = pickFig();
+    }
+    recent = recent.concat(o.runner ? 'runner' : o.f.id).slice(-3);
+    crowd.push(o);
+  }
+
   function resetFigures() {
-    figDone = figs.map((f) => f.at <= 0);
-    figLive = figs.filter((f) => f.at <= 0).map((f) => ({ f, frac: f.x0, x: LW * f.x0 }));
+    crowd = []; recent = [];
+    // une place par bonhomme, régulièrement de 30 % à 98 % de l'écran, avec un léger décalage au hasard
+    const n = CFG.crowdStart, a = 0.3, b = 0.98, slot = (b - a) / n;
+    for (let i = 0; i < n; i++) addFig(LW * (a + slot * (i + rand(0.25, 0.75))));
+    nextFig = rand(...CFG.crowdGap);
+    rollGlitch();
+  }
+
+  function rollGlitch() {
+    glitchAt = forceGlitch || Math.random() < CFG.glitch.chance ? rand(...CFG.glitch.years) : null;
+    if (forceGlitch) glitchAt = 3;
+  }
+
+  function updateFigures(dt) {
+    const ratio = speed / CFG.startSpeed;
+    crowd.forEach((o) => {
+      o.x -= speed * (1 - o.vx) * dt;
+      if (o.runner) o.ph = (o.ph + CFG.cycleHzStart * Math.pow(ratio, CFG.cycleExp) * dt) % 1;
+    });
+    crowd = crowd.filter((o) => o.x > -200 && o.x < LW + 300);
+
+    nextFig -= speed * dt;
+    if (nextFig <= 0) {
+      const fromLeft = Math.random() < 0.15; // de temps en temps, un coureur arrive de derrière
+      addFig(fromLeft ? -60 : LW + 80, fromLeft);
+      nextFig = rand(...CFG.crowdGap);
+    }
+
+    if (glitchAt != null && years >= glitchAt) {
+      glitchAt = null;
+      crowd.push({ glitch: true, x: LW + 80, s: 1, d: rand(0.2, 0.8), vx: 0 });
+    }
+  }
+
+  function drawGlitch(img, x, y, w, h) {
+    if (Math.random() < 0.08) return; // clignote
+    if (Math.random() < 0.35) {
+      // découpé en bandes décalées au hasard
+      const n = 6, sh = img.naturalHeight / n;
+      for (let i = 0; i < n; i++) {
+        const dx = (Math.random() - 0.5) * 16;
+        ctx.drawImage(img, 0, i * sh, img.naturalWidth, sh, x + dx, y + i * h / n, w, h / n);
+      }
+    } else {
+      ctx.drawImage(img, x, y, w, h);
+    }
+  }
+
+  function drawFigures() {
+    const range = Math.max(0, Math.min(CFG.figureDepth, LH - groundY - 4));
+    const walk = sets[0];
+    const list = crowd.slice().sort((a, b) => a.d - b.d); // les plus proches devant
+    for (const o of list) {
+      const feet = groundY + o.d * range; // jamais au-dessus de la ligne du sol
+      let img, h, foot;
+      if (o.glitch) {
+        img = glitchImg; h = CFG.glitch.h; foot = CFG.glitch.foot;
+      } else if (o.runner) {
+        img = walk.imgs[state === 'title' || state === 'intro' ? 0 : Math.floor(o.ph * walk.count) % walk.count];
+        h = CFG.playerH * o.s;
+        foot = 1 - CFG.footOffset / CFG.playerH;
+      } else {
+        const f = o.f;
+        const k = f.imgs.length > 1 ? Math.floor((clock + o.t0) * f.fps) % f.imgs.length : 0;
+        img = f.imgs[k]; h = CFG.figureH * o.s; foot = f.foot;
+      }
+      if (!ok(img)) continue;
+      const w = h * img.naturalWidth / img.naturalHeight;
+      const x = Math.round(o.x - w / 2), y = Math.round(feet - h * foot);
+      if (o.glitch) drawGlitch(img, x, y, w, h);
+      else ctx.drawImage(img, x, y, Math.round(w), Math.round(h));
+    }
   }
   resetFigures();
 
-  function drawFigures() {
-    const maxH = Math.max(1, ...figs.map((f) => (ok(f.img) ? f.img.naturalHeight : 0)));
-    const base = CFG.figureH / maxH;
-    const range = Math.max(0, Math.min(CFG.figureDepth, LH - groundY - 4));
-    ctx.imageSmoothingEnabled = true; // ce sont des rendus 3D lisses, pas du pixel art
-    const list = figLive.slice().sort((a, b) => (a.f.d || 0) - (b.f.d || 0)); // les plus proches devant
-    for (const o of list) {
-      const img = o.f.img;
-      if (!ok(img)) continue;
-      const sc = base * (o.f.s || 1);
-      const w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
-      const x = o.frac != null && state === 'ready' ? LW * o.frac : o.x;
-      const feet = groundY + (o.f.d || 0) * range; // jamais au-dessus de la ligne du sol
-      ctx.drawImage(img, Math.round(x - w / 2), Math.round(feet - h), w, h);
+  /* =========================================================
+     INTRO : le perso sort du mur, puis transition vers la marche
+     ========================================================= */
+  const IN = CFG.intro;
+  const introSheet = loadImg(IN.sheet);
+  const introCount = IN.to - IN.from + 1;
+  const introFrame = () => Math.min(introCount - 1, Math.floor(introT * IN.fps));
+  // dessine la n-ième image de la planche
+  function drawIntroFrame(n, x, y, w, h) {
+    const S = IN.size;
+    ctx.drawImage(introSheet, (n % IN.cols) * S, Math.floor(n / IN.cols) * S, S, S, x, y, w, h);
+  }
+  const introBox = () => ({ x: wallX, y: groundY + CFG.footOffset - IN.h * IN.foot, w: IN.h, h: IN.h });
+
+  // mur de pierre lisse, mêmes tons que le sol, assez haut pour remplir toute la fenêtre.
+  // Le motif fait WALL_TILE pixels de haut et se répète vers le haut ; la base (le sol) reste en bas.
+  const WALL_TILE = 24;
+  const wallSprite = (() => {
+    const cols = Math.ceil(IN.wallW / CFG.obstaclePx) + 1, rows = WALL_TILE;
+    const c = document.createElement('canvas');
+    c.width = cols; c.height = rows;
+    const g = c.getContext('2d');
+    const tones = ['#6a2a1b', '#6a2a1b', '#6a2a1b', '#74301f', '#5f2517'];
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        // quasi uni, avec un grain très discret pour éviter l'aplat
+        const n = ((x * 73 + y * 151 + x * y * 31) % 17);
+        g.fillStyle = tones[n < 11 ? 0 : n < 13 ? 3 : n < 15 ? 4 : 1];
+        g.fillRect(x, y, 1, 1);
+      }
     }
-    ctx.imageSmoothingEnabled = !CFG.pixelArt;
+    g.fillStyle = '#7f3a26'; g.fillRect(cols - 3, 0, 1, rows);   // arête éclairée
+    g.fillStyle = '#8a4430'; g.fillRect(cols - 2, 0, 1, rows);
+    g.fillStyle = '#2a0e08'; g.fillRect(cols - 1, 0, 1, rows);   // contour sombre
+    g.fillStyle = '#4e1d12'; g.fillRect(0, 0, 2, rows);          // ombre côté bord de l'écran
+    return c;
+  })();
+
+  function drawWall() {
+    if (wallX < -20) return;
+    const P = CFG.obstaclePx, w = wallSprite.width * P, th = wallSprite.height * P;
+    const x = Math.round(wallX - w), bottom = LH;
+    for (let y = bottom - th; y > -th; y -= th) ctx.drawImage(wallSprite, x, y, w, th);
+  }
+
+  // petites particules : gravats qui tombent du mur, poussière à l'atterrissage
+  let parts = [], landed = false;
+  function emit(n, x, y, vx, vy, spread, color) {
+    for (let i = 0; i < n; i++) {
+      parts.push({ x, y, vx: vx + rand(-spread, spread), vy: vy + rand(-spread, spread),
+        life: rand(0.4, 0.9), size: CFG.obstaclePx * (Math.random() < 0.5 ? 1 : 0.6), color });
+    }
+  }
+  function updateParts(dt) {
+    parts.forEach((q) => { q.vy += 900 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; });
+    parts = parts.filter((q) => q.life > 0);
+  }
+  function drawParts() {
+    for (const q of parts) {
+      ctx.globalAlpha = clamp(q.life * 2, 0, 1);
+      ctx.fillStyle = q.color;
+      ctx.fillRect(Math.round(q.x), Math.round(q.y), q.size, q.size);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function updateIntro(dt) {
+    if (!ok(introSheet)) return; // on attend que la planche soit chargée
+    introT += dt;
+    const f = IN.from + introFrame(), b = introBox();
+    // il traverse le mur : des gravats se détachent de sa face
+    if (f >= 52 && f <= 150 && Math.random() < dt * 25) {
+      const cols = [PAL.b, PAL.c, PAL.d, PAL.e];
+      emit(1, wallX + 2, b.y + b.h * rand(0.35, 0.7), rand(40, 160), rand(-120, 0), 30, cols[Math.floor(Math.random() * 4)]);
+    }
+    // il retombe sur le sol : petit nuage de poussière
+    if (!landed && f >= 156) {
+      landed = true;
+      emit(14, b.x + b.w * 0.5, groundY, 0, -160, 140, ACCENT);
+    }
+    if (introT * IN.fps >= introCount) endIntro();
+  }
+
+  function drawIntro() {
+    if (!ok(introSheet)) return;
+    const b = introBox();
+    drawIntroFrame(introFrame(), Math.round(b.x), Math.round(b.y), b.w, b.h);
+  }
+
+  // transition façon motion design : flash, onde de choc, traînée, traits de vitesse
+  let speedLines = [];
+  function drawTransition() {
+    if (transT < 0) return;
+    const p = clamp(transT / IN.transMs, 0, 1), e = 1 - p;
+    const b = introBox(), cx = CFG.playerX + 54, cy = groundY - CFG.playerH * 0.45;
+    if (!speedLines.length) {
+      speedLines = Array.from({ length: 9 }, () => ({ y: cy + rand(-70, 60), len: rand(60, 200), x: rand(0, LW) }));
+    }
+    // flash blanc très bref
+    ctx.fillStyle = `rgba(255,255,255,${0.45 * e * e * e})`;
+    ctx.fillRect(0, 0, LW, LH);
+    // la dernière image de l'intro s'efface en laissant une traînée vers l'arrière
+    if (ok(introSheet) && p < 0.5) {
+      for (let k = 3; k >= 0; k--) {
+        ctx.globalAlpha = (1 - p * 2) * (k ? 0.25 : 1);
+        drawIntroFrame(introCount - 1, Math.round(b.x - k * 56 * p), Math.round(b.y), b.w, b.h);
+      }
+      ctx.globalAlpha = 1;
+    }
+    // onde de choc
+    ctx.strokeStyle = `rgba(255,255,255,${e})`;
+    ctx.lineWidth = Math.max(1, 10 * e);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 14 + 170 * (1 - e * e), 0, Math.PI * 2);
+    ctx.stroke();
+    // traits de vitesse qui filent vers la gauche
+    ctx.fillStyle = `rgba(255,255,255,${0.8 * e})`;
+    for (const l of speedLines) {
+      const x = ((l.x - p * LW * 1.5) % LW + LW) % LW;
+      ctx.fillRect(x, l.y, l.len * e, 3);
+    }
+  }
+
+  /* =========================================================
+     ÉCRAN TITRE (rétro arcade)
+     ========================================================= */
+  function drawTitle() {
+    ctx.fillStyle = 'rgba(34, 12, 14, 0.55)';
+    ctx.fillRect(0, 0, LW, LH);
+    // lignes de balayage façon écran cathodique
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+    for (let y = 0; y < LH; y += 4) ctx.fillRect(0, y, LW, 2);
+    // double cadre d'arcade
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(14, 14, LW - 28, LH - 28);
+    ctx.strokeStyle = PINK;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, LW - 48, LH - 48);
+
+    const hy = (n) => n * u * hud;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = ACCENT;
+    ctx.font = font(22);
+    ctx.fillText(`HI-SCORE  ${yrs(best)}`, LW / 2, hy(64));
+
+    // titre : lettres qui ondulent, avec deux ombres décalées (rose puis brun)
+    const text = 'WHERE AM I ?';
+    ctx.font = font(92);
+    let x = LW / 2 - ctx.measureText(text).width / 2;
+    const ty = LH * 0.42, o = hy(4);
+    ctx.textAlign = 'left';
+    [...text].forEach((ch, i) => {
+      const y = ty + Math.sin(clock * 3 + i * 0.55) * hy(6);
+      ctx.fillStyle = '#2e110b'; ctx.fillText(ch, x + o * 2, y + o * 2);
+      ctx.fillStyle = PINK;      ctx.fillText(ch, x + o, y + o);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(ch, x, y);
+      x += ctx.measureText(ch).width;
+    });
+    ctx.textAlign = 'center';
+    ctx.fillStyle = ACCENT;
+    ctx.font = font(26);
+    ctx.fillText('- ARCADE -', LW / 2, ty + hy(52));
+
+    if (!ok(introSheet)) {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = font(26);
+      ctx.fillText('LOADING' + '.'.repeat(1 + Math.floor(clock * 3) % 3), LW / 2, LH * 0.7);
+    } else if (Math.floor(clock * 2) % 2 === 0) { // clignote
+      ctx.fillStyle = '#ffffff';
+      ctx.font = font(32);
+      ctx.fillText(coarse ? 'TAP TO START' : 'PRESS SPACE TO START', LW / 2, LH * 0.7);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.font = font(16);
+    ctx.fillText('(C) 2026 ALEXIS MOUSSARD   -   1 PLAYER', LW / 2, LH - hy(44));
+    ctx.textAlign = 'left';
   }
 
   /* =========================================================
@@ -406,28 +775,38 @@ document.addEventListener('DOMContentLoaded', () => {
      MISE À JOUR
      ========================================================= */
   function update(dt) {
-    if (state !== 'running') return;
+    const dying = state === 'dying';
+    if (!dying && state !== 'running') return;
 
-    elapsed += dt;
-    speed = Math.min(CFG.maxSpeed, CFG.startSpeed + elapsed * CFG.accel);
+    let dieP = 0, k = 1; // k = facteur de ralenti de la gravité
+    if (dying) {
+      // tout ralentit (ease-out) jusqu'à l'arrêt ; en l'air, il finit quand même de retomber
+      dieT += dt;
+      const p = dieP = clamp(dieT * 1000 / CFG.die.ms, 0, 1);
+      if (p >= 1 && onGround) return finishDeath();
+      k = onGround ? (1 - p) * (1 - p) : Math.max((1 - p) * (1 - p), 0.3);
+      speed = dieSpeed * k;
+    } else {
+      elapsed += dt;
+      speed = Math.min(CFG.maxSpeed, CFG.startSpeed + elapsed * CFG.accel);
+    }
     const ratio = speed / CFG.startSpeed;
 
-    years += CFG.yearsPerSec * Math.pow(ratio, CFG.yearsExp) * dt;
+    if (!dying) years += CFG.yearsPerSec * Math.pow(ratio, CFG.yearsExp) * dt;
     groundScroll += speed * dt;
 
-    // bonhommes de la course : ils défilent avec le sol et arrivent au fil du temps
-    figLive.forEach((o) => { o.x -= speed * dt; });
-    figLive = figLive.filter((o) => o.x > -300);
-    figs.forEach((f, i) => {
-      if (!figDone[i] && elapsed >= f.at) {
-        figDone[i] = true;
-        figLive.push({ f, x: LW + 80 });
-      }
-    });
+    updateFigures(dt);
+    wallX -= speed * dt;
     phase = (phase + CFG.cycleHzStart * Math.pow(ratio, CFG.cycleExp) * dt) % 1;
+    if (dying && onGround) { // la foulée se pose doucement sur la pose droite
+      const target = (CFG.die.straightFrame + 0.5) / curSet().count;
+      let d = target - phase;
+      d -= Math.round(d);
+      phase = ((phase + d * (1 - Math.exp(-dt * 8 * dieP))) % 1 + 1) % 1;
+    }
 
-    vy += CFG.gravity * dt;
-    lift -= vy * dt;
+    vy += CFG.gravity * dt * k;
+    lift -= vy * dt * k;
     if (lift <= 0) {
       lift = 0;
       vy = 0;
@@ -435,7 +814,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const last = obstacles[obstacles.length - 1];
-    if (!last || LW - (last.x + last.w) >= nextGap) spawn();
+    if (!dying && (!last || LW - (last.x + last.w) >= nextGap)) spawn();
 
     const pw = spriteW();
     const hbW = pw * CFG.hitbox.w;
@@ -445,7 +824,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const o = obstacles[i];
       o.x -= speed * dt;
       const m = o.m != null ? o.m : 5; // tolérance : la collision est un peu plus petite que le dessin
-      if (px < o.x + o.w - m && px + hbW > o.x + m && lift < o.h - m) gameOver();
+      if (px < o.x + o.w - m && px + hbW > o.x + m && lift < o.h - m && !dying) gameOver();
       if (o.x + o.w < 0) obstacles.splice(i, 1);
     }
   }
@@ -476,7 +855,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function drawPlayer() {
     const s = curSet();
     let idx = Math.floor(phase * s.count) % s.count;
-    if (state === 'ready') idx = 0;
+    if (state === 'title' || state === 'intro') idx = 0;
+    else if (state === 'over') idx = Math.min(s.count - 1, CFG.die.straightFrame);
     else if (!onGround) idx = Math.min(s.count - 1, Math.floor(CFG.jumpFrame / sets[0].count * s.count));
 
     const img = s.imgs[idx];
@@ -533,49 +913,89 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.stroke();
     }
     drawFigures();
+    drawWall();
     if (dark > 0.01) { // nuit : le décor s'assombrit à partir de x2
       ctx.fillStyle = rgb(D.bg, dark * 0.7);
       ctx.fillRect(0, 0, LW, LH);
     }
 
     obstacles.forEach(drawObstacle);
-    drawPlayer();
+    if (state === 'intro') drawIntro();
+    else if (state !== 'title') {
+      // pendant la transition, la marche apparaît avec un petit squash & stretch
+      const p = transT >= 0 ? clamp(transT / IN.transMs, 0, 1) : 1;
+      if (p < 1) {
+        const sy = 1 + 0.18 * Math.sin(p * Math.PI) * (1 - p), feet = groundY + CFG.footOffset;
+        ctx.save();
+        ctx.globalAlpha = clamp(p * 2.5, 0, 1);
+        ctx.translate(CFG.playerX + 54, feet);
+        ctx.scale(1 / sy, sy);
+        ctx.translate(-(CFG.playerX + 54), -feet);
+        drawPlayer();
+        ctx.restore();
+      } else drawPlayer();
+    }
+    drawParts();
+    drawTransition();
+
+    if (state === 'title') return drawTitle();
+    if (state === 'intro') {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = font(18);
+      ctx.fillText(coarse ? 'TAP TO SKIP' : 'SPACE TO SKIP', LW - 24 * u, LH - 24 * u);
+      ctx.textAlign = 'left';
+      return;
+    }
 
     // HUD (gros, lisible sur le décor)
     const pad = 24 * u;
     const hy = (n) => n * u * hud;
+    // textes en blanc, avec une ombre légère pour rester lisibles sur le ciel
+    ctx.shadowColor = 'rgba(40, 14, 8, 0.35)';
+    ctx.shadowBlur = 8 * u;
     ctx.textAlign = 'right';
     ctx.fillStyle = rgb(col.fg);
-    ctx.font = font(38);
-    ctx.fillText(yrs(Math.floor(years)), LW - pad, hy(50));
-    ctx.fillStyle = rgb(col.fg, 0.75);
-    ctx.font = font(18);
-    ctx.fillText(`RECORD ${yrs(best)}`, LW - pad, hy(82));
+    ctx.font = font(50);
+    ctx.fillText(yrs(Math.floor(years)), LW - pad, hy(60));
+    ctx.fillStyle = rgb(col.fg, 0.85);
+    ctx.font = font(24);
+    ctx.fillText(`BEST ${yrs(best)}`, LW - pad, hy(98));
     ctx.textAlign = 'left';
     ctx.fillStyle = rgb(col.fg);
-    ctx.font = font(26);
-    ctx.fillText(`VITESSE x${(speed / CFG.startSpeed).toFixed(1)}`, pad, hy(50));
+    ctx.font = font(34);
+    ctx.fillText(`SPEED x${(speed / CFG.startSpeed).toFixed(1)}`, pad, hy(60));
 
-    if (state !== 'running') {
+    if (state === 'over') {
+      const a = clamp((performance.now() - overAt) / 700, 0, 1); // apparition en douceur
       ctx.textAlign = 'center';
-      if (state === 'over') {
-        ctx.fillStyle = rgb(col.bg, 0.6);
-        ctx.fillRect(0, 0, LW, LH);
-      }
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = rgb(D.bg, 0.3 * a);
+      ctx.fillRect(0, 0, LW, LH);
+      ctx.shadowBlur = 8 * u;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = rgb(col.fg, 0.85);
+      let ty = LH * 0.3;
+      ctx.font = font(30);
+      ctx.fillText('PÉRIODE DE PLÉNITUDE', LW / 2, ty);
+      ty += hy(62);
       ctx.fillStyle = rgb(col.fg);
-      let ty = LH * 0.4;
-      ctx.font = font(52);
-      ctx.fillText(state === 'over' ? 'PARTIE TERMINÉE' : 'PRÊT ?', LW / 2, ty);
-      ty += hy(46);
-      if (state === 'over') {
-        ctx.font = font(28);
-        ctx.fillText(`Tu as tenu ${yrs(Math.floor(years))}`, LW / 2, ty);
-        ty += hy(40);
+      ctx.font = font(64);
+      ctx.fillText(ans(finalScore).toUpperCase(), LW / 2, ty);
+      if (finalScore >= CFG.unlock.years) {
+        ty += hy(46);
+        ctx.fillStyle = ACCENT;
+        ctx.font = font(24);
+        ctx.fillText(`EXPÉRIENCE ACQUISE — CODE : ${CFG.unlock.code}`, LW / 2, ty);
       }
-      ctx.font = font(22);
-      ctx.fillText(`${hint} pour ${state === 'over' ? 'rejouer' : 'commencer'}`, LW / 2, ty);
+      ctx.fillStyle = rgb(col.fg, 0.9);
+      ctx.font = font(24);
+      ctx.fillText(coarse ? "TOUCHE L'ÉCRAN POUR REJOUER" : 'ESPACE OU CLIC POUR REJOUER', LW / 2, LH - hy(36));
+      ctx.globalAlpha = 1;
       ctx.textAlign = 'left';
     }
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = 'transparent';
   }
 
   /* =========================================================
@@ -585,6 +1005,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function loop(now) {
     const dt = Math.min((now - lastT) / 1000, 0.05);
     lastT = now;
+    clock += dt;
+    if (state === 'intro') updateIntro(dt);
+    if (transT >= 0 && (transT += dt * 1000) > IN.transMs) transT = -1;
+    updateParts(dt);
     update(dt);
     updateTheme(dt);
     draw();
