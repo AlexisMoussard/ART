@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Alexis Moussard — Where am I ?</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -14,20 +14,39 @@
   <button class="btn-info" id="openInfo">Info</button>
 </header>
 
-  <!-- ACCROCHE ÉDITORIALE -->
-  <section class="hero-header">
-    <h1 class="hero-title">WHERE AM I ?</h1>
-    <p class="hero-subtitle">
-      Voyagez à travers les visions du temps selon Alexis Moussard, la Distortion de la matière et des corps, trouvez vos repères.
-    </p>
+  <!-- ACCUEIL : TIENT DANS UN ÉCRAN -->
+  <section class="landing">
+
+    <!-- carrousel 2 lignes, rempli par le script à partir des peintures de la galerie -->
+    <div class="strip" aria-hidden="true">
+      <div class="strip-row"><div class="strip-track" data-row="0"></div></div>
+      <div class="strip-row"><div class="strip-track" data-row="1"></div></div>
+    </div>
+
+    <div class="hero-header">
+      <h1 class="hero-title">WHERE AM I ?</h1>
+      <p class="hero-subtitle">
+        Voyagez à travers les visions du temps selon Alexis Moussard, la Distortion de la matière et des corps, trouvez vos repères.
+      </p>
+    </div>
+
+    <div class="hero-logo-zone">
+      <div class="hero-gif-wrapper">
+        <!-- animation issue de la séquence PNG walk_cycle_png, compressée (1,4 Mo au lieu de 198 Mo) : voir images/walk_site.webp -->
+        <img src="images/walk_site.webp" width="1920" height="161" alt="Walk Animation Alexis Moussard" class="hero-3d-gif">
+      </div>
+    </div>
+
   </section>
 
-  <!-- ANIMATION WALK PRINCIPALE -->
-  <section class="hero-logo-zone">
-    <div class="hero-gif-wrapper">
-      <img src="images/WALK_CYCLE_A.gif" alt="Walk Animation Alexis Moussard" class="hero-3d-gif">
+  <!-- BANDE CONCOURS (hauteur : 2 pouces = 2in) -->
+  <aside class="promo-band" aria-label="Concours statue Plénitude">
+    <div class="promo-text">
+      <p class="promo-lead">Tentez de gagner cette statue Plénitude en répondant à cette question.</p>
+      <p class="promo-question">Qu'avez-vous appris de la plénitude ?</p>
     </div>
-  </section>
+    <button type="button" class="promo-btn" id="openPractical">Infos pratiques</button>
+  </aside>
 
   <!-- GALERIE PRINCIPALE -->
   <main class="gallery">
@@ -38,13 +57,14 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="74 x 54,5 cm" 
              data-price="Sur demande" 
-             data-img="images/deter2.jpg"
+             data-page="oeuvre.html?o=deter"
+             data-img="images/tiles/deter2.jpg" data-mini="images/mini/deter2.jpg"
              data-color="#fbf4f6">
       <div class="artwork-media">
-        <img src="images/deter2.jpg" alt="Déterminisme" class="artwork-image">
+        <img src="images/tiles/deter2.jpg" loading="lazy" alt="Déterminisme" class="artwork-image">
       </div>
       <div class="artwork-info">
-        <h2 class="artwork-title">Plénitude ?</h2>
+        <h2 class="artwork-title">Plénitude ?</h2><p class="artwork-meta">74 x 54,5 cm</p>
       </div>
     </article>
 
@@ -54,13 +74,13 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="54,5 x 45 cm" 
              data-price="Sur demande" 
-             data-img="images/naissance2.jpg"
+             data-img="images/tiles/naissance2.jpg" data-mini="images/mini/naissance2.jpg"
              data-color="#fcf5f7">
       <div class="artwork-media">
-        <img src="images/naissance2.jpg" alt="Naissance" class="artwork-image">
+        <img src="images/tiles/naissance2.jpg" loading="lazy" alt="Naissance" class="artwork-image">
       </div>
       <div class="artwork-info">
-        <h2 class="artwork-title">Divergeance ou Naissance</h2>
+        <h2 class="artwork-title">Divergeance ou Naissance</h2><p class="artwork-meta">54,5 x 45 cm</p>
       </div>
     </article>
 
@@ -70,13 +90,13 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="45 x 54,5 cm" 
              data-price="Sur demande" 
-             data-img="images/mouth2.jpg"
+             data-img="images/tiles/mouth2.jpg" data-mini="images/mini/mouth2.jpg"
              data-color="#fdf9f4">
       <div class="artwork-media">
-        <img src="images/mouth2.jpg" alt="Mouth" class="artwork-image">
+        <img src="images/tiles/mouth2.jpg" loading="lazy" alt="Mouth" class="artwork-image">
       </div>
       <div class="artwork-info">
-        <h2 class="artwork-title">Mouth</h2>
+        <h2 class="artwork-title">Mouth</h2><p class="artwork-meta">45 x 54,5 cm</p>
       </div>
     </article>
 
@@ -86,13 +106,13 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="20 x 15 cm" 
              data-price="450 €" 
-             data-img="images/nez2.jpg"
+             data-img="images/tiles/nez2.jpg" data-mini="images/mini/nez2.jpg"
              data-color="#f4f8f5">
       <div class="artwork-media">
-        <img src="images/nez2.jpg" alt="Nez" class="artwork-image">
+        <img src="images/tiles/nez2.jpg" loading="lazy" alt="Nez" class="artwork-image">
       </div>
       <div class="artwork-info">
-        <h2 class="artwork-title">Les Nez</h2>
+        <h2 class="artwork-title">Les Nez</h2><p class="artwork-meta">20 x 15 cm</p>
       </div>
     </article>
 
@@ -102,13 +122,13 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="20 x 15 cm" 
              data-price="Sur demande" 
-             data-img="images/ghole2.jpg"
+             data-img="images/tiles/ghole2.jpg" data-mini="images/mini/ghole2.jpg"
              data-color="#f4f7fa">
       <div class="artwork-media">
-        <img src="images/ghole2.jpg" alt="Ghole" class="artwork-image">
+        <img src="images/tiles/ghole2.jpg" loading="lazy" alt="Ghole" class="artwork-image">
       </div>
       <div class="artwork-info">
-        <h2 class="artwork-title">G-Hole Era E23</h2>
+        <h2 class="artwork-title">G-Hole Era E23</h2><p class="artwork-meta">20 x 15 cm</p>
       </div>
     </article>
 
@@ -118,13 +138,13 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="19,5 x 19,5 cm" 
              data-price="Sur demande" 
-             data-img="images/lamortdunez2.jpg"
+             data-img="images/tiles/lamortdunez2.jpg" data-mini="images/mini/lamortdunez2.jpg"
              data-color="#f4f8f9">
       <div class="artwork-media">
-        <img src="images/lamortdunez2.jpg" alt="Mort du nez" class="artwork-image">
+        <img src="images/tiles/lamortdunez2.jpg" loading="lazy" alt="Mort du nez" class="artwork-image">
       </div>
       <div class="artwork-info">
-        <h2 class="artwork-title">Mort du nez</h2>
+        <h2 class="artwork-title">Mort du nez</h2><p class="artwork-meta">19,5 x 19,5 cm</p>
       </div>
     </article>
 
@@ -134,13 +154,13 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="19,5 x 19,5 cm" 
              data-price="Sur demande" 
-             data-img="images/friustration2.jpg"
+             data-img="images/tiles/friustration2.jpg" data-mini="images/mini/friustration2.jpg"
              data-color="#faf4f4">
       <div class="artwork-media">
-        <img src="images/friustration2.jpg" alt="Frustration" class="artwork-image">
+        <img src="images/tiles/friustration2.jpg" loading="lazy" alt="Frustration" class="artwork-image">
       </div>
       <div class="artwork-info">
-        <h2 class="artwork-title">Frustration</h2>
+        <h2 class="artwork-title">Frustration</h2><p class="artwork-meta">19,5 x 19,5 cm</p>
       </div>
     </article>
 
@@ -150,13 +170,13 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="15 x 20 cm" 
              data-price="Sur demande" 
-             data-img="images/gbs2.jpg"
+             data-img="images/tiles/gbs2.jpg" data-mini="images/mini/gbs2.jpg"
              data-color="#f3f6fa">
       <div class="artwork-media">
-        <img src="images/gbs2.jpg" alt="GBS" class="artwork-image">
+        <img src="images/tiles/gbs2.jpg" loading="lazy" alt="GBS" class="artwork-image">
       </div>
       <div class="artwork-info">
-        <h2 class="artwork-title">G.B.S.</h2>
+        <h2 class="artwork-title">G.B.S.</h2><p class="artwork-meta">15 x 20 cm</p>
       </div>
     </article>
 
@@ -166,13 +186,13 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="11 x 16 cm" 
              data-price="Sur demande" 
-             data-img="images/sidibou2.jpg"
+             data-img="images/tiles/sidibou2.jpg" data-mini="images/mini/sidibou2.jpg"
              data-color="#fdf9f2">
       <div class="artwork-media">
-        <img src="images/sidibou2.jpg" alt="Sidi bou" class="artwork-image">
+        <img src="images/tiles/sidibou2.jpg" loading="lazy" alt="Sidi bou" class="artwork-image">
       </div>
       <div class="artwork-info">
-        <h2 class="artwork-title">Sidi bou</h2>
+        <h2 class="artwork-title">Sidi bou</h2><p class="artwork-meta">11 x 16 cm</p>
       </div>
     </article>
 
@@ -188,7 +208,7 @@
         <img src="images/welcome1.jpg" alt="Welcome" class="artwork-image">
       </div>
       <div class="artwork-info">
-        <h2 class="artwork-title">Welcome</h2>
+        <h2 class="artwork-title">Welcome</h2><p class="artwork-meta">13 x 17,5 cm</p>
       </div>
     </article>
 
@@ -199,24 +219,24 @@
     <h3 class="eyes-section-title">Études — Yeux</h3>
     <div class="gallery eyes-gallery">
 
-      <article class="artwork-card" data-title="Aeye" data-details="Acrylique sur toile" data-text="" data-dimensions="5 x 5 cm" data-price="Sur demande" data-img="images/aeye2.jpg" data-color="#f3f7fd">
-        <div class="artwork-media"><img src="images/aeye2.jpg" alt="Aeye" class="artwork-image"></div>
-        <div class="artwork-info"><h2 class="artwork-title">Aeye</h2></div>
+      <article class="artwork-card" data-title="Aeye" data-details="Acrylique sur toile" data-text="" data-dimensions="5 x 5 cm" data-price="Sur demande" data-img="images/tiles/aeye2.jpg" data-mini="images/mini/aeye2.jpg" data-color="#f3f7fd">
+        <div class="artwork-media"><img src="images/tiles/aeye2.jpg" loading="lazy" alt="Aeye" class="artwork-image"></div>
+        <div class="artwork-info"><h2 class="artwork-title">Aeye</h2><p class="artwork-meta">5 x 5 cm</p></div>
       </article>
 
-      <article class="artwork-card" data-title="Ceye" data-details="Acrylique sur toile" data-text="" data-dimensions="7 x 7 cm" data-price="Sur demande" data-img="images/ceye2.jpg" data-color="#f2f6fc">
-        <div class="artwork-media"><img src="images/ceye2.jpg" alt="Ceye" class="artwork-image"></div>
-        <div class="artwork-info"><h2 class="artwork-title">Ceye</h2></div>
+      <article class="artwork-card" data-title="Ceye" data-details="Acrylique sur toile" data-text="" data-dimensions="7 x 7 cm" data-price="Sur demande" data-img="images/tiles/ceye2.jpg" data-mini="images/mini/ceye2.jpg" data-color="#f2f6fc">
+        <div class="artwork-media"><img src="images/tiles/ceye2.jpg" loading="lazy" alt="Ceye" class="artwork-image"></div>
+        <div class="artwork-info"><h2 class="artwork-title">Ceye</h2><p class="artwork-meta">7 x 7 cm</p></div>
       </article>
 
-      <article class="artwork-card" data-title="Leye" data-details="Acrylique sur toile" data-text="" data-dimensions="5,5 x 4 cm" data-price="Sur demande" data-img="images/leye2.jpg" data-color="#f1f5fb">
-        <div class="artwork-media"><img src="images/leye2.jpg" alt="Leye" class="artwork-image"></div>
-        <div class="artwork-info"><h2 class="artwork-title">Leye</h2></div>
+      <article class="artwork-card" data-title="Leye" data-details="Acrylique sur toile" data-text="" data-dimensions="5,5 x 4 cm" data-price="Sur demande" data-img="images/tiles/leye2.jpg" data-mini="images/mini/leye2.jpg" data-color="#f1f5fb">
+        <div class="artwork-media"><img src="images/tiles/leye2.jpg" loading="lazy" alt="Leye" class="artwork-image"></div>
+        <div class="artwork-info"><h2 class="artwork-title">Leye</h2><p class="artwork-meta">5,5 x 4 cm</p></div>
       </article>
 
       <article class="artwork-card" data-title="Seye" data-details="Acrylique sur toile" data-text="" data-dimensions="5,5 x 4 cm" data-price="Sur demande" data-img="images/seye1.jpg" data-color="#f0f4fa">
         <div class="artwork-media"><img src="images/seye1.jpg" alt="Seye" class="artwork-image"></div>
-        <div class="artwork-info"><h2 class="artwork-title">Seye</h2></div>
+        <div class="artwork-info"><h2 class="artwork-title">Seye</h2><p class="artwork-meta">5,5 x 4 cm</p></div>
       </article>
 
     </div>
@@ -257,7 +277,7 @@
     <button class="close-modal" id="closeInfo">&times;</button>
     <div class="info-content">
       <div class="about-portrait-wrapper">
-        <img src="images/Alex_and_sully_party2.jpg" alt="Alexis Moussard" class="about-portrait">
+        <img src="images/tiles/Alex_and_sully_party2.jpg" loading="lazy" alt="Alexis Moussard" class="about-portrait">
       </div>
       <h2>À propos</h2>
       <p>Artiste peintre et concepteur 3D. Exploration des formes organiques, de la couleur et des univers surréalistes.</p>
@@ -265,6 +285,15 @@
         <a href="mailto:alexis.moussard2004@gmail.com">Email</a>
         <a href="https://www.instagram.com/peinture_alexis/?hl=fr" target="_blank">Instagram</a>
       </div>
+    </div>
+  </div>
+
+  <!-- MODALE INFOS PRATIQUES (CONCOURS) -->
+  <div class="info-modal" id="practicalModal">
+    <button class="close-modal" id="closePractical">&times;</button>
+    <div class="info-content">
+      <h2>Infos pratiques</h2>
+      <p class="todo">À remplir</p>
     </div>
   </div>
 
@@ -287,6 +316,10 @@
     openBtn.addEventListener('click', () => modal.classList.add('active'));
     closeBtn.addEventListener('click', () => modal.classList.remove('active'));
 
+    const practicalModal = document.getElementById('practicalModal');
+    document.getElementById('openPractical').addEventListener('click', () => practicalModal.classList.add('active'));
+    document.getElementById('closePractical').addEventListener('click', () => practicalModal.classList.remove('active'));
+
     const artworkModal = document.getElementById('artworkModal');
     const closeArtworkModal = document.getElementById('closeArtworkModal');
     const modalImg = document.getElementById('modalImg');
@@ -300,6 +333,8 @@
 
     cards.forEach(card => {
       card.addEventListener('click', () => {
+        // tableau avec sa page dédiée (grand format + détails zoomés)
+        if (card.dataset.page) { location.href = card.dataset.page; return; }
         modalImg.src = card.getAttribute('data-img');
         modalTitle.textContent = card.getAttribute('data-title');
         modalPrice.textContent = card.getAttribute('data-price');
@@ -308,9 +343,6 @@
         modalText.textContent = card.getAttribute('data-text') || '';
         modalText.hidden = !modalText.textContent.trim();
 
-        const color = card.getAttribute('data-color') || '#ffffff';
-        artworkModal.style.backgroundColor = color + 'e6';
-
         artworkModal.classList.add('active');
       });
     });
@@ -318,6 +350,34 @@
     closeArtworkModal.addEventListener('click', () => {
       artworkModal.classList.remove('active');
     });
+
+    // ---------- CARROUSEL : 2 lignes, défilement gauche -> droite, hauteurs décalées ----------
+    (function buildStrip() {
+      const items = [...cards].filter(c => c.dataset.mini);
+      if (!items.length) return;
+      // hauteurs (en % de la ligne) et décalages verticaux, figés pour un rendu stable
+      const H = [0.62, 0.9, 0.48, 0.78, 1, 0.56, 0.84, 0.66, 0.95, 0.52, 0.74, 0.88];
+      const Y = [0.30, 0.04, 0.46, 0.12, 0, 0.38, 0.08, 0.26, 0.02, 0.44, 0.18, 0.10];
+      document.querySelectorAll('.strip-track').forEach(track => {
+        const row = +track.dataset.row;
+        // la 2e ligne démarre au milieu de la liste pour ne pas doubler la 1re
+        const list = items.map((_, i) => items[(i + row * Math.ceil(items.length / 2)) % items.length]);
+        const make = (card, i) => {
+          const k = (i * 5 + row * 7) % H.length;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'strip-item';
+          b.tabIndex = -1;
+          b.style.setProperty('--h', H[k]);
+          b.style.setProperty('--y', Y[k]);
+          b.innerHTML = `<img src="${card.dataset.mini}" alt="" draggable="false">`;
+          b.addEventListener('click', () => card.click());
+          return b;
+        };
+        // deux copies identiques -> boucle sans couture (translateX -50% -> 0)
+        [0, 1].forEach(() => list.forEach((c, i) => track.appendChild(make(c, i))));
+      });
+    })();
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
@@ -329,21 +389,7 @@
 
     cards.forEach(card => observer.observe(card));
 
-    const htmlElement = document.documentElement;
-    const defaultColor = '#ffffff';
-
-    cards.forEach(card => {
-      card.addEventListener('mouseenter', () => {
-        const customColor = card.getAttribute('data-color');
-        if (customColor) {
-          htmlElement.style.backgroundColor = customColor;
-        }
-      });
-
-      card.addEventListener('mouseleave', () => {
-        htmlElement.style.backgroundColor = defaultColor;
-      });
-    });
+    // fond fixe : le site garde le blanc du mur des photos (plus de changement de couleur au survol)
   </script>
 
      <script src="secret.js"></script>

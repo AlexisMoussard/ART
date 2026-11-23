@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alexis Moussard — Œuvre</title>
+  <link rel="stylesheet" href="style.css?v=5">
+  <style>
+    /* ===== PAGE ŒUVRE : le tableau en grand, puis ses détails en scrollant ===== */
+    .work-header {
+      position: sticky; top: 0; z-index: 100; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-default);
+      box-shadow: 0 0 0 100vmax var(--bg-default);
+      clip-path: inset(0 -100vmax);
+    }
+    .work-back {
+      color: var(--text-main); text-decoration: none;
+      font-family: 'Mont-Bold', sans-serif; font-size: 1.1rem;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .work-back:hover { opacity: .6; transform: translateX(-3px); }
+
+    /* le tableau, agrandi : on rogne le mur blanc autour pour qu'il remplisse la page */
+    .work-hero {
+      width: min(100%, 1180px); aspect-ratio: 3 / 2;
+      margin: clamp(8px, 3vh, 32px) auto 0;
+      position: relative; overflow: hidden;
+    }
+    .work-hero img {
+      position: absolute; left: 50%; top: 50%;
+      width: 130%; height: auto; max-width: none;
+      transform: translate(-50%, -50%) scale(1.12);
+      opacity: 0;
+      animation: heroIn 1.4s cubic-bezier(.2, .8, .2, 1) .1s forwards;
+    }
+    @keyframes heroIn { to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+
+    .work-title-row {
+      width: min(100%, 1180px); margin: clamp(28px, 5vh, 56px) auto 0;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 24px; flex-wrap: wrap;
+      padding-bottom: 20px; border-bottom: 1px solid var(--line);
+    }
+    .work-title {
+      font-family: 'Mont-Bold', sans-serif; text-transform: uppercase;
+      font-size: clamp(2rem, 5vw, 3.6rem); letter-spacing: -0.02em; line-height: 1;
+    }
+    .work-meta {
+      font-family: 'Mont-Regular', sans-serif; font-size: .95rem;
+      color: var(--text-muted); line-height: 1.7; text-align: right;
+    }
+    .work-meta b { font-weight: normal; color: var(--text-main); }
+    .work-cta { width: min(100%, 1180px); margin: 24px auto 0; }
+
+    .zoom-intro {
+      width: min(100%, 1180px); margin: clamp(80px, 14vh, 160px) auto 0;
+      font-family: 'Mont-Bold', sans-serif; font-size: 1.2rem; opacity: .8;
+      text-transform: uppercase; letter-spacing: .05em;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .zoom-intro::after { content: '↓'; }
+
+    /* les détails : un par écran, qui apparaissent en scrollant */
+    .zooms { width: min(100%, 1180px); margin: 0 auto; }
+    .zoom {
+      min-height: 90vh; padding: clamp(40px, 8vh, 90px) 0;
+      display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: clamp(24px, 5vw, 72px); align-items: center;
+    }
+    .zoom:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+    .zoom:nth-child(even) .zoom-frame { order: 2; }
+    .zoom-frame { overflow: hidden; background: var(--bg-default); }
+    .zoom-frame img {
+      width: 100%; height: auto; display: block;
+      transform: scale(1.18); opacity: 0;
+      transition: transform 1.6s cubic-bezier(.2, .8, .2, 1), opacity 1s ease;
+    }
+    .zoom.visible .zoom-frame img { transform: scale(1); opacity: 1; }
+    .zoom-text { opacity: 0; transform: translateY(20px); transition: opacity .9s ease .25s, transform .9s ease .25s; }
+    .zoom.visible .zoom-text { opacity: 1; transform: none; }
+    .zoom-num {
+      font-family: 'Mont-ExtraLight', sans-serif; font-size: clamp(3rem, 8vw, 6rem);
+      line-height: 1; color: var(--text-muted); opacity: .5;
+    }
+    .zoom-cap {
+      margin-top: 12px; font-family: 'Mont-Bold', sans-serif; text-transform: uppercase;
+      letter-spacing: .08em; font-size: 1rem;
+    }
+    .zoom-txt { margin-top: 10px; font-size: .95rem; line-height: 1.6; color: #333; }
+    .zoom-txt:empty { display: none; }
+
+    .work-end { width: min(100%, 1180px); margin: 40px auto 0; padding-top: 24px; border-top: 1px solid var(--line); }
+    .work-error { text-align: center; margin: 20vh auto; font-family: 'Mont-Regular', sans-serif; color: var(--text-muted); }
+
+    @media (max-width: 768px) {
+      .work-hero { aspect-ratio: 4 / 3; }
+      .work-hero img { width: 150%; }
+      .work-meta { text-align: left; }
+      .zoom, .zoom:nth-child(even) { grid-template-columns: 1fr; min-height: 0; gap: 18px; }
+      .zoom:nth-child(even) .zoom-frame { order: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .work-hero img, .zoom-frame img, .zoom-text { animation: none; transition: none; opacity: 1; transform: none; }
+      .work-hero img { transform: translate(-50%, -50%); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="work-header">
+    <a class="work-back" href="index.html">← Retour</a>
+  </header>
+
+  <main id="work">
+    <p class="work-error" id="workError" hidden>Œuvre introuvable.</p>
+
+    <div class="work-hero"><img id="workImg" alt=""></div>
+
+    <div class="work-title-row">
+      <h1 class="work-title" id="workTitle"></h1>
+      <p class="work-meta" id="workMeta"></p>
+    </div>
+    <div class="work-cta"><a class="modal-acquire-btn" href="mailto:alexis.moussard2004@gmail.com" id="workMail">Se renseigner / Acquérir</a></div>
+
+    <p class="zoom-intro" id="zoomIntro">Détails</p>
+    <section class="zooms" id="zooms"></section>
+
+    <div class="work-end"><a class="work-back" href="index.html">← Retour aux œuvres</a></div>
+  </main>
+
+  <script>
+    // Une entrée par tableau. Pour ajouter une œuvre : copier le bloc « deter », changer l'image et les détails.
+    // zooms : { src: image découpée dans le tableau, cap: titre court, txt: texte facultatif }
+    const WORKS = {
+      deter: {
+        title: 'Plénitude ?',
+        img: 'images/deter2.jpg',
+        technique: 'Acrylique sur toile',
+        dims: '74 x 54,5 cm',
+        price: 'Sur demande',
+        zooms: [
+          { src: 'images/zoom/deter_1_horizon.jpg',  cap: "L'horizon",       txt: '' },
+          { src: 'images/zoom/deter_2_tete.jpg',     cap: 'La tête',         txt: '' },
+          { src: 'images/zoom/deter_4_figures.jpg',  cap: 'Les figures',     txt: '' },
+          { src: 'images/zoom/deter_3_ombres.jpg',   cap: 'Les ombres',      txt: '' },
+          { src: 'images/zoom/deter_5_matiere.jpg',  cap: 'La matière',      txt: '' }
+        ]
+      }
+    };
+
+    const id = new URLSearchParams(location.search).get('o') || 'deter';
+    const w = WORKS[id];
+    if (!w) {
+      document.querySelectorAll('#work > :not(#workError)').forEach(e => e.hidden = true);
+      document.getElementById('workError').hidden = false;
+    } else {
+      document.title = w.title + ' — Alexis Moussard';
+      const img = document.getElementById('workImg');
+      img.src = w.img; img.alt = w.title;
+      document.getElementById('workTitle').textContent = w.title;
+      document.getElementById('workMeta').innerHTML =
+        `<b>${w.technique}</b><br>${w.dims}<br>${w.price}`;
+      document.getElementById('workMail').href =
+        'mailto:alexis.moussard2004@gmail.com?subject=' + encodeURIComponent(w.title);
+
+      const box = document.getElementById('zooms');
+      if (!w.zooms || !w.zooms.length) document.getElementById('zoomIntro').hidden = true;
+      (w.zooms || []).forEach((z, i) => {
+        const el = document.createElement('article');
+        el.className = 'zoom';
+        const n = String(i + 1).padStart(2, '0');
+        el.innerHTML = `
+          <div class="zoom-frame"><img loading="lazy" alt=""></div>
+          <div class="zoom-text"><p class="zoom-num">${n}</p><p class="zoom-cap"></p><p class="zoom-txt"></p></div>`;
+        el.querySelector('img').src = z.src;
+        el.querySelector('img').alt = z.cap;
+        el.querySelector('.zoom-cap').textContent = z.cap;
+        el.querySelector('.zoom-txt').textContent = z.txt || '';
+        box.appendChild(el);
+      });
+
+      const io = new IntersectionObserver((es) => es.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      }), { threshold: 0.25 });
+      box.querySelectorAll('.zoom').forEach(z => io.observe(z));
+    }
+  </script>
+</body>
+</html>
