@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alexis Moussard — Œuvre</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css?v=27">
+  <style>
+    /* ===== PAGE ŒUVRE (style portfolio) : tableau en grand à gauche, texte à droite, détails dessous. Aucune animation. ===== */
+    .work-header {
+      position: sticky; top: 0; z-index: 100; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-default);
+      box-shadow: 0 0 0 100vmax var(--bg-default);
+      clip-path: inset(0 -100vmax);
+    }
+    .work-back {
+      color: var(--text-main); text-decoration: none;
+      font-family: 'Mont-Bold', sans-serif; font-size: 1.1rem;
+      letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .work-back:hover { opacity: .6; }
+
+    .work-page {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: clamp(36px, 5vw, 88px);
+      align-items: start;
+      width: min(100%, 1320px);
+      margin: clamp(24px, 5vh, 56px) auto 0;
+    }
+    .work-left { min-width: 0; }
+
+    /* titre et dimensions alignés sur le bord gauche du tableau */
+    .work-title {
+      font-family: 'Mont-Bold', sans-serif; text-transform: uppercase;
+      font-size: clamp(1.8rem, 3.4vw, 3rem); letter-spacing: -0.02em; line-height: 1.05;
+    }
+    .work-meta {
+      margin-top: 14px;
+      font-family: 'Mont-Regular', sans-serif; font-size: .95rem;
+      color: var(--text-muted); line-height: 1.7;
+    }
+    .work-meta b { font-weight: normal; color: var(--text-main); }
+
+    /* le tableau : la photo rognée est recadrée pour que le bord de la toile tombe exactement sur le bord de la colonne */
+    .work-painting { margin-top: 28px; }
+    .work-painting img {
+      display: block;
+      width: 108.46%;          /* la toile occupe 92,2 % de la photo rognée */
+      margin-left: -2.93%;     /* …et le bord gauche de la toile est calé sur la colonne */
+      max-width: none;
+      height: auto;
+    }
+
+    /* mood board : les détails collés les uns aux autres, ils forment ensemble un rectangle */
+    .mood {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      margin-top: clamp(28px, 5vh, 48px);
+    }
+    .mood figure { margin: 0; overflow: hidden; aspect-ratio: 3 / 2; background: var(--bg-default); }
+    .mood img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mood figure:nth-child(-n+2) { grid-column: span 3; }
+    .mood figure:nth-child(n+3)  { grid-column: span 2; }
+
+    /* colonne de droite : le texte, qui commence au même niveau que le titre */
+    .work-text { min-width: 0; padding-top: 4px; }
+    .work-text p {
+      font-family: 'Mont-Regular', sans-serif;
+      font-size: .98rem; line-height: 1.75; color: #2a2a2a;
+      margin-bottom: 1.1em;
+    }
+    .work-text .work-acquire {
+      margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--line);
+      color: var(--text-main);
+    }
+    .work-text .work-acquire a { color: var(--text-main); }
+
+    .work-end { width: min(100%, 1320px); margin: 64px auto 0; padding-top: 24px; border-top: 1px solid var(--line); }
+    .work-error { text-align: center; margin: 20vh auto; font-family: 'Mont-Regular', sans-serif; color: var(--text-muted); }
+
+    @media (max-width: 860px) {
+      .work-page { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="work-header">
+    <a class="work-back" href="index.html">← Retour</a>
+  </header>
+
+  <main id="work">
+    <p class="work-error" id="workError" hidden>Œuvre introuvable.</p>
+
+    <div class="work-page" id="workPage">
+      <div class="work-left">
+        <h1 class="work-title" id="workTitle"></h1>
+        <p class="work-meta" id="workMeta"></p>
+        <div class="work-painting"><img id="workImg" alt=""></div>
+        <div class="mood" id="mood"></div>
+      </div>
+
+      <div class="work-text" id="workText"></div>
+    </div>
+
+    <div class="work-end"><a class="work-back" href="index.html">← Retour aux œuvres</a></div>
+  </main>
+
+  <script>
+    // Une entrée par tableau. Pour ajouter une œuvre : copier le bloc « deter », changer l'image, les détails et le texte.
+    // text : un paragraphe par ligne du tableau. zooms : les détails (sans légende).
+    const WORKS = {
+      deter: {
+        title: 'Plénitude ?',
+        img: 'images/crop/deter2.jpg',
+        technique: 'Acrylique sur toile',
+        dims: '74 x 54,5 cm',
+        text: [
+          // TEXTE PROVISOIRE : écrit à partir de l'image seule, à remplacer par le tien.
+          "Plénitude ? est une toile qui part d'une question plutôt que d'une réponse. Que veut dire être pleinement là, quand un corps s'étire dans un espace qui semble trop petit pour lui, et que la lumière vient d'un horizon qu'on ne voit pas tout à fait ?",
+          "Au premier regard, la scène est un mouvement : deux figures rose vif, enchevêtrées, prises dans une course ou une chute, avec des membres qui se prolongent au-delà de leur propre silhouette. Les formes sont lisses, presque sculptées, comme si elles avaient été modelées puis posées dans la peinture. Elles ne cherchent pas à être réalistes. Elles cherchent à être justes.",
+          "Le fond est une grande rupture de couleur. À gauche, le ciel passe du brun profond à l'orangé, comme au moment où le soleil se couche ou se lève, selon ce qu'on préfère. Au centre, un mur rose traverse la toile et sépare deux atmosphères. Une sphère sombre, presque un trou dans le mur, répond à la tête de la figure principale. Elle fonctionne comme un second regard posé sur la scène.",
+          "Les ombres sont aussi importantes que les corps. Des bandes noires, très nettes, traversent le sol et les membres. Elles découpent la toile en plans et donnent une profondeur qui ne vient pas de la perspective classique, mais de la superposition des couleurs. Plus on regarde les ombres, plus elles deviennent une forme à part entière, presque une figure qui accompagne les autres.",
+          "Dans les détails, on voit que la matière compte autant que le sujet. La peinture est épaisse par endroits, plus fine ailleurs, avec des traces de pinceau qu'on ne cache pas. Au bord gauche, on distingue de petites silhouettes allongées, presque effacées, comme des souvenirs ou des corps au repos, à côté de la figure qui avance. Le contraste entre ces corps immobiles et le mouvement du centre est au cœur du tableau.",
+          "La plénitude dont parle le titre n'est pas un état calme. C'est plutôt un moment où tout ce qui est en tension semble tenir ensemble : la couleur chaude et la couleur sombre, le corps qui se tend et celui qui se repose, la surface plate et le volume qu'elle suggère. La toile ne résout pas ces tensions. Elle les rend visibles, et c'est peut-être ce qui la rend plus proche d'une plénitude réelle que d'une image apaisée.",
+          "Cette peinture fait partie d'une recherche plus large sur les formes organiques, la distorsion des corps et la façon dont la matière peut porter une idée. Elle se situe entre le surréalisme et l'abstraction, avec des figures reconnaissables mais déplacées, comme si le monde avait été légèrement tordu pour laisser voir autre chose.",
+          "Chaque détail photographié ici est un morceau de cette tension : l'horizon qui se dérobe, la tête qui regarde ailleurs, les figures qui se répondent, les ombres qui découpent l'espace, et une matière qui garde les traces du geste. Ensemble, ils forment le même tableau, vu de près. C'est ce passage du grand au petit, puis du petit au grand, qui donne à cette toile sa force."
+        ],
+        zooms: [
+          { src: 'images/zoom/deter_1_horizon.jpg' },
+          { src: 'images/zoom/deter_2_tete.jpg' },
+          { src: 'images/zoom/deter_4_figures.jpg' },
+          { src: 'images/zoom/deter_3_ombres.jpg' },
+          { src: 'images/zoom/deter_5_matiere.jpg' }
+        ]
+      }
+    };
+
+    const id = new URLSearchParams(location.search).get('o') || 'deter';
+    const w = WORKS[id];
+    if (!w) {
+      document.getElementById('workPage').hidden = true;
+      document.getElementById('workError').hidden = false;
+    } else {
+      document.title = w.title + ' — Alexis Moussard';
+      const img = document.getElementById('workImg');
+      img.src = w.img; img.alt = w.title;
+      document.getElementById('workTitle').textContent = w.title;
+      document.getElementById('workMeta').innerHTML = `<b>${w.technique}</b><br>${w.dims}`;
+
+      const mood = document.getElementById('mood');
+      (w.zooms || []).forEach(z => {
+        const f = document.createElement('figure');
+        const im = document.createElement('img');
+        im.src = z.src; im.alt = ''; im.loading = 'lazy';
+        f.appendChild(im);
+        mood.appendChild(f);
+      });
+
+      const text = document.getElementById('workText');
+      (w.text || []).forEach(t => {
+        const p = document.createElement('p');
+        p.textContent = t;
+        text.appendChild(p);
+      });
+      const acq = document.createElement('p');
+      acq.className = 'work-acquire';
+      acq.innerHTML = 'Si vous souhaitez acquérir cette toile, veuillez me contacter : ' +
+        '<a href="mailto:alexis.moussard2004@gmail.com?subject=' + encodeURIComponent(w.title) + '">alexis.moussard2004@gmail.com</a>' +
+        ' ou sur <a href="https://www.instagram.com/peinture_alexis/?hl=fr" target="_blank" rel="noopener">Instagram</a>.';
+      text.appendChild(acq);
+    }
+  </script>
+</body>
+</html>

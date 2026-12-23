@@ -4,52 +4,114 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Alexis Moussard — Where am I ?</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="description" content="Voyagez à travers les visions du temps selon Alexis Moussard : peinture, distorsion de la matière et des corps.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Alexis Moussard — Where am I ?">
+  <meta property="og:description" content="Voyagez à travers les visions du temps selon Alexis Moussard : peinture, distorsion de la matière et des corps.">
+  <meta property="og:locale" content="fr_FR">
+  <!-- Aperçu des liens (Instagram, WhatsApp, iMessage…) : à décommenter en mettant l'adresse complète du site -->
+  <!-- <meta property="og:url" content="https://TON-SITE/"> -->
+  <!-- <meta property="og:image" content="https://TON-SITE/images/og.jpg"> -->
+  <!-- <meta name="twitter:card" content="summary_large_image"> -->
+  <link rel="stylesheet" href="style.css?v=36">
+  <noscript><style>body.intro *{opacity:1!important;-webkit-mask-image:none!important;mask-image:none!important}</style></noscript>
 </head>
-<body>
+<body class="intro">
 
   <!-- HEADER FIXE -->
   <header>
   <a href="game.html" class="btn-game">Jeu</a>
+  <nav class="main-nav" aria-label="Sections">
+    <a href="#oeuvres">Œuvres</a>
+    <a href="#etudes">Études</a>
+    <a href="#contact">Contact</a>
+  </nav>
   <button class="btn-info" id="openInfo">Info</button>
 </header>
 
   <!-- ACCUEIL : TIENT DANS UN ÉCRAN -->
   <section class="landing">
 
-    <!-- carrousel 2 lignes, rempli par le script à partir des peintures de la galerie -->
+    <!-- CARROUSEL DÉSACTIVÉ (test) : pour le remettre, décommenter ce bloc (le CSS et le script sont restés en place)
     <div class="strip" aria-hidden="true">
       <div class="strip-row"><div class="strip-track" data-row="0"></div></div>
       <div class="strip-row"><div class="strip-track" data-row="1"></div></div>
     </div>
+    -->
 
     <div class="hero-header">
-      <h1 class="hero-title">WHERE AM I ?</h1>
+      <h1 class="hero-title"><span class="hero-title-line">WHERE</span> <span class="hero-title-line">AM I ?</span></h1>
       <p class="hero-subtitle">
         Voyagez à travers les visions du temps selon Alexis Moussard, la Distortion de la matière et des corps, trouvez vos repères.
       </p>
     </div>
 
+    <!-- bonhomme 3D qui marche en boucle infinie -->
     <div class="hero-logo-zone">
       <div class="hero-gif-wrapper">
-        <!-- animation issue de la séquence PNG walk_cycle_png, compressée (1,4 Mo au lieu de 198 Mo) : voir images/walk_site.webp -->
         <img src="images/walk_site.webp" width="1920" height="161" alt="Walk Animation Alexis Moussard" class="hero-3d-gif">
       </div>
     </div>
 
   </section>
 
-  <!-- BANDE CONCOURS (hauteur : 2 pouces = 2in) -->
-  <aside class="promo-band" aria-label="Concours statue Plénitude">
-    <div class="promo-text">
-      <p class="promo-lead">Tentez de gagner cette statue Plénitude en répondant à cette question.</p>
-      <p class="promo-question">Qu'avez-vous appris de la plénitude ?</p>
+  <!-- bonhomme 3D de l'intro : dessiné image par image par le script (atlas intro_walk.webp) -->
+  <canvas class="intro-walker" id="introWalker" aria-hidden="true"></canvas>
+
+  <!-- BANDE CONCOURS (hauteur : 1,4 pouce) -->
+  <aside class="promo-band" id="promoBand" aria-label="Concours statue Plénitude">
+    <div class="promo-visual">
+      <img class="promo-statue" src="images/STAUE/statue_banniere.webp" width="369" height="520" alt="Statue Plénitude, Alexis Moussard 2026">
+      <span class="promo-burst" aria-hidden="true"><span>À gagner&nbsp;!</span></span>
+      <span class="spark s1" aria-hidden="true">✦</span>
+      <span class="spark s2" aria-hidden="true">✦</span>
+      <span class="spark s3" aria-hidden="true">✦</span>
+      <span class="spark s4" aria-hidden="true">✦</span>
     </div>
-    <button type="button" class="promo-btn" id="openPractical">Infos pratiques</button>
+    <div class="promo-text">
+      <p class="promo-lead" id="promoLead">Concours gratuit · tirage au sort</p>
+      <p class="promo-question" id="promoQuestion">Tentez de gagner cette figurine</p>
+      <p class="promo-how" id="promoHow">Un code se cache quelque part. À vous de le trouver…</p>
+
+      <!-- étape 1 : le code reçu à la fin du jeu (les textes viennent de concours-config.js) -->
+      <form class="promo-form" id="promoCodeForm" autocomplete="off">
+        <input id="promoCode" type="text" maxlength="24" spellcheck="false" aria-label="Code reçu à la fin du jeu">
+        <button type="submit" class="promo-btn promo-btn-sm"></button>
+        <p class="promo-msg" id="promoCodeMsg" role="status"></p>
+      </form>
+
+      <!-- étape 2 : inscription au tirage, affichée seulement si le code est valide -->
+      <form class="promo-form" id="promoEntryForm" autocomplete="off" hidden>
+        <p class="promo-hint" id="promoHint"></p>
+        <input id="promoInsta" type="text" maxlength="40" spellcheck="false" autocapitalize="none" aria-label="Pseudo Instagram">
+        <input id="promoMail" type="email" maxlength="254" spellcheck="false" aria-label="E-mail">
+        <button type="submit" class="promo-btn promo-btn-sm"></button>
+        <p class="promo-msg" id="promoEntryMsg" role="status"></p>
+        <p class="promo-small" id="promoPrivacy"></p>
+      </form>
+
+      <!-- étape 3 : confirmation -->
+      <p class="promo-done" id="promoDone" hidden></p>
+
+      <!-- tirage : toujours visible, le compte Instagram bien en avant -->
+      <p class="promo-draw">
+        <svg class="promo-ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>
+        <span id="promoDrawText">Tirage au sort le [DATE], en story sur</span>
+        <a class="promo-insta" id="promoInsta2" href="https://www.instagram.com/peinture_alexis/" target="_blank" rel="noopener">@peinture_alexis</a>
+      </p>
+    </div>
+    <button type="button" class="promo-info" id="openPractical">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Infos pratiques
+    </button>
   </aside>
 
   <!-- GALERIE PRINCIPALE -->
-  <main class="gallery">
+  <main class="gallery" id="oeuvres">
 
     <!-- 1. DÉTERMINISME -->
     <article class="artwork-card hero-artwork" 
@@ -58,10 +120,10 @@
              data-dimensions="74 x 54,5 cm" 
              data-price="Sur demande" 
              data-page="oeuvre.html?o=deter"
-             data-img="images/tiles/deter2.jpg" data-mini="images/mini/deter2.jpg"
+             data-img="images/crop/deter2.jpg" data-mini="images/mini/deter2.jpg"
              data-color="#fbf4f6">
       <div class="artwork-media">
-        <img src="images/tiles/deter2.jpg" loading="lazy" alt="Déterminisme" class="artwork-image">
+        <img src="images/crop/deter2.jpg" loading="lazy" alt="Déterminisme" class="artwork-image">
       </div>
       <div class="artwork-info">
         <h2 class="artwork-title">Plénitude ?</h2><p class="artwork-meta">74 x 54,5 cm</p>
@@ -74,10 +136,10 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="54,5 x 45 cm" 
              data-price="Sur demande" 
-             data-img="images/tiles/naissance2.jpg" data-mini="images/mini/naissance2.jpg"
+             data-img="images/crop/naissance2.jpg" data-mini="images/mini/naissance2.jpg"
              data-color="#fcf5f7">
       <div class="artwork-media">
-        <img src="images/tiles/naissance2.jpg" loading="lazy" alt="Naissance" class="artwork-image">
+        <img src="images/crop/naissance2.jpg" loading="lazy" alt="Naissance" class="artwork-image">
       </div>
       <div class="artwork-info">
         <h2 class="artwork-title">Divergeance ou Naissance</h2><p class="artwork-meta">54,5 x 45 cm</p>
@@ -90,10 +152,10 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="45 x 54,5 cm" 
              data-price="Sur demande" 
-             data-img="images/tiles/mouth2.jpg" data-mini="images/mini/mouth2.jpg"
+             data-img="images/crop/mouth2.jpg" data-mini="images/mini/mouth2.jpg"
              data-color="#fdf9f4">
       <div class="artwork-media">
-        <img src="images/tiles/mouth2.jpg" loading="lazy" alt="Mouth" class="artwork-image">
+        <img src="images/crop/mouth2.jpg" loading="lazy" alt="Mouth" class="artwork-image">
       </div>
       <div class="artwork-info">
         <h2 class="artwork-title">Mouth</h2><p class="artwork-meta">45 x 54,5 cm</p>
@@ -106,10 +168,10 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="20 x 15 cm" 
              data-price="450 €" 
-             data-img="images/tiles/nez2.jpg" data-mini="images/mini/nez2.jpg"
+             data-img="images/crop/nez2.jpg" data-mini="images/mini/nez2.jpg"
              data-color="#f4f8f5">
       <div class="artwork-media">
-        <img src="images/tiles/nez2.jpg" loading="lazy" alt="Nez" class="artwork-image">
+        <img src="images/crop/nez2.jpg" loading="lazy" alt="Nez" class="artwork-image">
       </div>
       <div class="artwork-info">
         <h2 class="artwork-title">Les Nez</h2><p class="artwork-meta">20 x 15 cm</p>
@@ -122,10 +184,10 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="20 x 15 cm" 
              data-price="Sur demande" 
-             data-img="images/tiles/ghole2.jpg" data-mini="images/mini/ghole2.jpg"
+             data-img="images/crop/ghole2.jpg" data-mini="images/mini/ghole2.jpg"
              data-color="#f4f7fa">
       <div class="artwork-media">
-        <img src="images/tiles/ghole2.jpg" loading="lazy" alt="Ghole" class="artwork-image">
+        <img src="images/crop/ghole2.jpg" loading="lazy" alt="Ghole" class="artwork-image">
       </div>
       <div class="artwork-info">
         <h2 class="artwork-title">G-Hole Era E23</h2><p class="artwork-meta">20 x 15 cm</p>
@@ -138,10 +200,10 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="19,5 x 19,5 cm" 
              data-price="Sur demande" 
-             data-img="images/tiles/lamortdunez2.jpg" data-mini="images/mini/lamortdunez2.jpg"
+             data-img="images/crop/lamortdunez2.jpg" data-mini="images/mini/lamortdunez2.jpg"
              data-color="#f4f8f9">
       <div class="artwork-media">
-        <img src="images/tiles/lamortdunez2.jpg" loading="lazy" alt="Mort du nez" class="artwork-image">
+        <img src="images/crop/lamortdunez2.jpg" loading="lazy" alt="Mort du nez" class="artwork-image">
       </div>
       <div class="artwork-info">
         <h2 class="artwork-title">Mort du nez</h2><p class="artwork-meta">19,5 x 19,5 cm</p>
@@ -154,10 +216,10 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="19,5 x 19,5 cm" 
              data-price="Sur demande" 
-             data-img="images/tiles/friustration2.jpg" data-mini="images/mini/friustration2.jpg"
+             data-img="images/crop/friustration2.jpg" data-mini="images/mini/friustration2.jpg"
              data-color="#faf4f4">
       <div class="artwork-media">
-        <img src="images/tiles/friustration2.jpg" loading="lazy" alt="Frustration" class="artwork-image">
+        <img src="images/crop/friustration2.jpg" loading="lazy" alt="Frustration" class="artwork-image">
       </div>
       <div class="artwork-info">
         <h2 class="artwork-title">Frustration</h2><p class="artwork-meta">19,5 x 19,5 cm</p>
@@ -170,10 +232,10 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="15 x 20 cm" 
              data-price="Sur demande" 
-             data-img="images/tiles/gbs2.jpg" data-mini="images/mini/gbs2.jpg"
+             data-img="images/crop/gbs2.jpg" data-mini="images/mini/gbs2.jpg"
              data-color="#f3f6fa">
       <div class="artwork-media">
-        <img src="images/tiles/gbs2.jpg" loading="lazy" alt="GBS" class="artwork-image">
+        <img src="images/crop/gbs2.jpg" loading="lazy" alt="GBS" class="artwork-image">
       </div>
       <div class="artwork-info">
         <h2 class="artwork-title">G.B.S.</h2><p class="artwork-meta">15 x 20 cm</p>
@@ -186,10 +248,10 @@
              data-details="Acrylique sur toile" data-text="" 
              data-dimensions="11 x 16 cm" 
              data-price="Sur demande" 
-             data-img="images/tiles/sidibou2.jpg" data-mini="images/mini/sidibou2.jpg"
+             data-img="images/crop/sidibou2.jpg" data-mini="images/mini/sidibou2.jpg"
              data-color="#fdf9f2">
       <div class="artwork-media">
-        <img src="images/tiles/sidibou2.jpg" loading="lazy" alt="Sidi bou" class="artwork-image">
+        <img src="images/crop/sidibou2.jpg" loading="lazy" alt="Sidi bou" class="artwork-image">
       </div>
       <div class="artwork-info">
         <h2 class="artwork-title">Sidi bou</h2><p class="artwork-meta">11 x 16 cm</p>
@@ -215,22 +277,22 @@
   </main>
 
   <!-- ÉTUDES YEUX -->
-  <section class="eyes-section">
+  <section class="eyes-section" id="etudes">
     <h3 class="eyes-section-title">Études — Yeux</h3>
     <div class="gallery eyes-gallery">
 
-      <article class="artwork-card" data-title="Aeye" data-details="Acrylique sur toile" data-text="" data-dimensions="5 x 5 cm" data-price="Sur demande" data-img="images/tiles/aeye2.jpg" data-mini="images/mini/aeye2.jpg" data-color="#f3f7fd">
-        <div class="artwork-media"><img src="images/tiles/aeye2.jpg" loading="lazy" alt="Aeye" class="artwork-image"></div>
+      <article class="artwork-card" data-title="Aeye" data-details="Acrylique sur toile" data-text="" data-dimensions="5 x 5 cm" data-price="Sur demande" data-img="images/crop/aeye2.jpg" data-mini="images/mini/aeye2.jpg" data-color="#f3f7fd">
+        <div class="artwork-media"><img src="images/crop/aeye2.jpg" loading="lazy" alt="Aeye" class="artwork-image"></div>
         <div class="artwork-info"><h2 class="artwork-title">Aeye</h2><p class="artwork-meta">5 x 5 cm</p></div>
       </article>
 
-      <article class="artwork-card" data-title="Ceye" data-details="Acrylique sur toile" data-text="" data-dimensions="7 x 7 cm" data-price="Sur demande" data-img="images/tiles/ceye2.jpg" data-mini="images/mini/ceye2.jpg" data-color="#f2f6fc">
-        <div class="artwork-media"><img src="images/tiles/ceye2.jpg" loading="lazy" alt="Ceye" class="artwork-image"></div>
+      <article class="artwork-card" data-title="Ceye" data-details="Acrylique sur toile" data-text="" data-dimensions="7 x 7 cm" data-price="Sur demande" data-img="images/crop/ceye2.jpg" data-mini="images/mini/ceye2.jpg" data-color="#f2f6fc">
+        <div class="artwork-media"><img src="images/crop/ceye2.jpg" loading="lazy" alt="Ceye" class="artwork-image"></div>
         <div class="artwork-info"><h2 class="artwork-title">Ceye</h2><p class="artwork-meta">7 x 7 cm</p></div>
       </article>
 
-      <article class="artwork-card" data-title="Leye" data-details="Acrylique sur toile" data-text="" data-dimensions="5,5 x 4 cm" data-price="Sur demande" data-img="images/tiles/leye2.jpg" data-mini="images/mini/leye2.jpg" data-color="#f1f5fb">
-        <div class="artwork-media"><img src="images/tiles/leye2.jpg" loading="lazy" alt="Leye" class="artwork-image"></div>
+      <article class="artwork-card" data-title="Leye" data-details="Acrylique sur toile" data-text="" data-dimensions="5,5 x 4 cm" data-price="Sur demande" data-img="images/crop/leye2.jpg" data-mini="images/mini/leye2.jpg" data-color="#f1f5fb">
+        <div class="artwork-media"><img src="images/crop/leye2.jpg" loading="lazy" alt="Leye" class="artwork-image"></div>
         <div class="artwork-info"><h2 class="artwork-title">Leye</h2><p class="artwork-meta">5,5 x 4 cm</p></div>
       </article>
 
@@ -239,6 +301,18 @@
         <div class="artwork-info"><h2 class="artwork-title">Seye</h2><p class="artwork-meta">5,5 x 4 cm</p></div>
       </article>
 
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact-section" id="contact">
+    <h3 class="eyes-section-title">Contact</h3>
+    <div class="contact-body">
+      <p class="contact-lead">Une question sur une peinture surréaliste, une collaboration, un partenariat ou une commande&nbsp;? Écrivez-moi&nbsp;:</p>
+      <ul class="contact-list">
+        <li><span class="contact-label">Par e-mail</span><a href="mailto:alexis.moussard2004@gmail.com">alexis.moussard2004@gmail.com</a></li>
+        <li><span class="contact-label">Sur Instagram</span><a href="https://www.instagram.com/peinture_alexis/?hl=fr" target="_blank" rel="noopener">@peinture_alexis</a></li>
+      </ul>
     </div>
   </section>
 
@@ -277,7 +351,7 @@
     <button class="close-modal" id="closeInfo">&times;</button>
     <div class="info-content">
       <div class="about-portrait-wrapper">
-        <img src="images/tiles/Alex_and_sully_party2.jpg" loading="lazy" alt="Alexis Moussard" class="about-portrait">
+        <img src="images/Alex_and_sully_party2.jpg" alt="Alexis Moussard" class="about-portrait">
       </div>
       <h2>À propos</h2>
       <p>Artiste peintre et concepteur 3D. Exploration des formes organiques, de la couleur et des univers surréalistes.</p>
@@ -293,7 +367,7 @@
     <button class="close-modal" id="closePractical">&times;</button>
     <div class="info-content">
       <h2>Infos pratiques</h2>
-      <p class="todo">À remplir</p>
+      <div id="practicalBody" class="practical-body"><p class="todo">À remplir</p></div>
     </div>
   </div>
 
@@ -308,6 +382,7 @@
   </div>
 
   <!-- SCRIPTS -->
+  <script src="intro_walk.js"></script>
   <script>
     const openBtn = document.getElementById('openInfo');
     const closeBtn = document.getElementById('closeInfo');
@@ -330,6 +405,21 @@
     const modalText = document.getElementById('modalText');
 
     const cards = document.querySelectorAll('.artwork-card');
+    // photo introuvable : on masque la carte au lieu d'afficher une image cassée
+    cards.forEach(c => { const im = c.querySelector('img'); if (!im) return; const hide = () => { c.hidden = true; }; im.addEventListener('error', hide); if (im.complete && !im.naturalWidth) hide(); });
+
+    // cartel : sous le titre, technique + dimensions (+ texte de l'œuvre s'il est rempli dans data-text="")
+    cards.forEach(card => {
+      const meta = card.querySelector('.artwork-meta');
+      if (!meta) return;
+      meta.textContent = '';
+      [card.dataset.details, card.dataset.dimensions].filter(Boolean).forEach(t => {
+        const s = document.createElement('span'); s.className = 'meta-line'; s.textContent = t; meta.appendChild(s);
+      });
+      if ((card.dataset.text || '').trim()) {
+        const s = document.createElement('span'); s.className = 'meta-text'; s.textContent = card.dataset.text; meta.appendChild(s);
+      }
+    });
 
     cards.forEach(card => {
       card.addEventListener('click', () => {
@@ -389,9 +479,98 @@
 
     cards.forEach(card => observer.observe(card));
 
+
+    // ---------- INTRO : le bonhomme 3D traverse l'écran par-dessus "WHERE AM I ?" et le dévoile ----------
+    // Le bonhomme est dessiné image par image dans un canvas à partir d'un atlas (intro_walk.webp + intro_walk.js) :
+    // l'image affichée, la position du corps et le bord du masque du titre sont calculés à partir du MÊME numéro
+    // d'image, donc pas, déplacement et texte révélé restent parfaitement synchronisés (pieds qui ne glissent pas).
+    (function intro() {
+      const body = document.body;
+      const title = document.querySelector('.hero-title');
+      const canvas = document.getElementById('introWalker');
+      const A = window.INTRO_WALK;
+      const MS = 38;                 // durée d'une image (marche d'origine : 42 ms) : un peu plus rapide
+      const N = A ? A.f.length : 0;  // 120 images par cycle
+
+      const showAll = () => { body.classList.remove('intro'); body.classList.add('intro-done'); };
+      const reveal = () => { title.classList.add('revealed'); title.style.removeProperty('--e'); showAll(); };
+      let img = null;
+      const cleanup = () => { canvas.remove(); if (img) img.src = ''; img = null; };   // libère la mémoire de l'atlas
+      if (!A || matchMedia('(prefers-reduced-motion: reduce)').matches || !canvas.getContext) { reveal(); cleanup(); return; }
+
+      // un clic, un toucher ou une touche : on saute l'intro (tout s'affiche tout de suite)
+      const skip = () => { reveal(); cleanup(); };
+      ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, skip, { once: true }));
+
+      const ctx = canvas.getContext('2d');
+      const textRange = document.createRange();
+      // sonde sans taille posée sur la ligne de base du texte : donne la vraie position des pieds/du centre des lettres
+      const probe = document.createElement('span');
+      probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      title.appendChild(probe);
+      textRange.selectNodeContents(title);
+      let started = false, t0 = 0, last = -1, edgeMax = -Infinity, cw = 0, ch = 0;
+
+      function tick(now) {
+        if (!img) return;
+        const n = Math.floor((now - t0) / MS);                       // numéro d'image global depuis le départ
+        if (n !== last) {
+          last = n;
+          const W = innerWidth;
+          const tr = title.getBoundingClientRect();
+          const fs = parseFloat(getComputedStyle(title).fontSize);
+          // hauteur du bonhomme : nettement plus grand que les lettres, couvre le titre même sur 2 lignes
+          const S = Math.min(fs * 1.3, innerHeight * 0.75);
+          const s = S / A.h;                                         // échelle atlas -> écran
+          const dpr = Math.min(devicePixelRatio || 1, 2);
+          const bw = Math.ceil(A.maxW * s * dpr), bh = Math.ceil(S * dpr);
+          if (bw !== cw || bh !== ch) {                              // (re)dimensionne le canvas seulement si nécessaire
+            cw = canvas.width = bw; ch = canvas.height = bh;
+            canvas.style.width = (bw / dpr) + 'px'; canvas.style.height = (bh / dpr) + 'px';
+          }
+          const [ax, ay, w, ox, com] = A.f[n % N];
+          const base = Math.floor(n / N) * A.d;                      // distance des cycles déjà faits
+          const x0 = -A.f[0][2] * s;                                 // départ : juste hors de l'écran à gauche
+          const left = x0 + (base + ox) * s;
+          ctx.clearRect(0, 0, cw, ch);
+          ctx.drawImage(img, ax, ay, w, A.h, 0, 0, w * s * dpr, bh);
+          // bonhomme centré sur la hauteur des majuscules (hauteur ≈ 0,72 × la police, à partir de la ligne de base)
+          const base0 = probe.getBoundingClientRect().bottom;
+          const midY = base0 - fs * 0.36;
+          canvas.style.transform = `translate(${left}px, ${midY - S / 2}px)`;
+
+          // bord du masque = centre du buste : les lettres naissent juste derrière le corps, sans jamais reculer
+          if (!title.classList.contains('revealed')) {
+            edgeMax = Math.max(edgeMax, x0 + (base + com) * s - tr.left);
+            const feather = 14 * s;                                  // dégradé court, caché derrière le buste
+            title.style.setProperty('--e', edgeMax + 'px');
+            title.style.setProperty('--f', feather + 'px');
+            const textRight = textRange.getBoundingClientRect().right - tr.left;   // fin réelle du texte centré
+            if (edgeMax - feather > textRight) reveal();             // titre complet : le reste apparaît en fondu
+          }
+          if (left > W) { cleanup(); return; }
+        }
+        requestAnimationFrame(tick);
+      }
+      function start() {
+        if (started || !img) return; started = true;
+        canvas.style.opacity = 1;
+        t0 = performance.now(); requestAnimationFrame(tick);
+      }
+      img = new Image();
+      img.src = 'images/intro_walk.webp';
+      // decode() : l'atlas est entièrement décodé avant le 1er pas (pas d'à-coup au démarrage)
+      (img.decode ? img.decode() : new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; }))
+        .then(start, () => { reveal(); cleanup(); });
+      // sécurité : si l'atlas tarde trop (connexion lente), on affiche tout sans intro
+      setTimeout(() => { if (!started) { reveal(); cleanup(); } }, 5000);
+    })();
+
     // fond fixe : le site garde le blanc du mur des photos (plus de changement de couleur au survol)
   </script>
 
+  <script src="concours-config.js"></script>
+  <script src="concours.js"></script>
      <script src="secret.js"></script>
 </body>
 </html>

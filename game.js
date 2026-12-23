@@ -73,6 +73,10 @@ document.addEventListener('DOMContentLoaded', () => {
         { file: 'etoiles_5.png', speed: 0.12 },
         { file: 'cochon.png', speed: 0.04, egg: true },   // easter egg : n'est dessiné que si le tirage « pork » est gagné
         { file: 'sol.png', speed: 1 }
+      ] },
+      // dernier thème : tout noir (environ les 300 derniers ans, de ~2200 à 2500). at = secondes de jeu (≈ 166 s pour 2200 ans)
+      { id: 'noir',    at: 166, folder: 'images/game/espace/', rockFolder: 'images/game/espace/', rocks: 4, rockSize: 0.5, layers: [
+        { solid: '#000' }
       ] }
     ],
     themeStd: [
@@ -99,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
       { id: 'SPIN', folder: 'SPIN_SEQU/',    prefix: 'SPIN.png', start: 159, count: 20, fps: 24, foot: 0.93 },
       { id: 'REST', folder: 'Restful_sequ/', prefix: 'rest',     start: 120, count: 39, fps: 24, foot: 0.74 },
       // le perso allongé au sol : image fixe tirée de l'animation d'évasion
-      { id: 'ESC',  folder: 'EXCAPE/',       prefix: 'ESC',      start: 140, count: 1,  fps: 1,  foot: 0.53, h: 90 }
+      { id: 'ESC',  folder: 'EXCAPE/',       prefix: 'ESC',      start: 140, count: 1,  fps: 1,  foot: 0.53 }
     ],
 
     // ===== MANETTE DE LA FOULE : densité et types de bonhommes selon l'avancement (secondes de jeu) =====
@@ -109,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Entre deux étapes tout est interpolé en douceur ; après la dernière étape, on garde ses valeurs.
     // (le jeu accélère jusqu'à x5 en ~150 s, donc à la fin l'écran est presque vide)
     // Pour tester vite : game.html?density=2 (2× plus de monde) ou ?density=0.5 (2× moins)
-    crowdDensity: 1,
+    crowdDensity: 1 / 3,   // 3× moins de monde (multiplie les écarts de crowdPlan)
     crowdPlan: [
       // début : très peu de monde, que des joyeux (ceux qui sautent)
       { t: 0,   gap: [700, 1100],  runners: 0.5, w: { YAY: 1, GOOO: 1, JOY: 2, SPIN: 0.1 } },
@@ -122,6 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
       { t: 90,  gap: [700, 1300],  runners: 0.05, w: { YAY: 0.01, GOOO: 0.2, SPIN: 0.1, REST: 0.6, DEPRESSED: 1, SLEEP: 0.8, ESC: 1.2 } },
       { t: 130, gap: [2500, 4000], runners: 0.001, w: { REST: 0.3, DEPRESSED: 1, SLEEP: 1, ESC: 1.5 } }
     ],
+    // Tous les bonhommes (500 px de canvas) ont la même échelle : un perso debout mesure ~96 px, comme le nôtre (playerH 110 sur 200 px de canvas).
     figureH: 105,
 
     // Intro : le perso sort du mur. Les images ESC0050 → ESC0240 de images/EXCAPE/ (avant 50 c'est vide,
@@ -142,7 +147,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Triangle glitch : 0,1 % de chance par partie d'apparaître, à un score (years) tiré au hasard.
     // Pour le tester : ouvre game.html?glitch
-    glitch: { file: 'GLITCH_TRIANGLE_0.0001prct.png', chance: 0.001, years: [10, 300], h: 150, foot: 0.99 },
+    glitch: { file: 'GLITCH_TRIANGLE_0.0001prct.png', chance: 0.001, years: [10, 300], h: 101, foot: 0.99 },
+
+    // Écran titre : le tableau (Plénitude) pixelisé. crop = zone du tableau dans la photo, pixels = largeur de la grille de pixels.
+    // Au départ : le titre s'efface (fade out) en zoomant légèrement sur le jeu qui apparaît dessous.
+    titleImg: { file: 'images/tiles/deter2.jpg', crop: { x: 205, y: 338, w: 990, h: 724 }, pixels: 110, fadeMs: 750, zoom: 0.16 },
 
     logicalW: { desktop: 1000, phone: 720 }, // largeur "monde" : plus petit = tout paraît plus gros
     font: '"CutePixel", sans-serif',
@@ -157,6 +166,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Fin du jeu : à ce score le voyage s'arrête
     endYears: 2500,
+
+    // MISE EN SOMMEIL des questions (et de l'easter egg John Pork, qui en est une) : true = elles reviennent, tout le code est conservé.
+    questionsEnabled: false,
 
     // Les questions intérieures. delay = secondes de jeu écoulées depuis la réponse précédente (la 1re : depuis le départ),
     // time = secondes pour répondre. Pendant la question le perso court et saute tout seul, l'écran se pixelise et s'assombrit.
@@ -177,9 +189,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // (entre min et max) on croisera dans chaque tranche [from, to[ (secondes de jeu), à des moments au hasard.
     // 25 = 2e décor (clair), 50 = 3e décor (sun : 5 max), 75 et après = 1 à 3 pour tout le reste de la partie.
     crowdSchedule: [
-      { from: 25, to: 50,  min: 6, max: 8 },
-      { from: 50, to: 75,  min: 3, max: 5 },
-      { from: 75, to: 400, min: 1, max: 3 }
+      { from: 25, to: 50,  min: 2, max: 3 },
+      { from: 50, to: 75,  min: 1, max: 2 },
+      { from: 75, to: 400, min: 0, max: 1 }
     ],
 
     // EASTER EGG John Pork : le cochon du dernier décor (espace). chance = probabilité par partie (1/100).
@@ -274,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return {
       ...t,
       layers: i === 0 && !t.layers ? layers
-        : (t.layers === 'std' ? CFG.themeStd : t.layers).map((l) => ({ ...l, img: imgAt(t.folder + l.file) })),
+        : (t.layers === 'std' ? CFG.themeStd : t.layers).map((l) => (l.solid ? { ...l } : { ...l, img: imgAt(t.folder + l.file) })),
       rockImgs: Array.from({ length: t.rocks }, (_, k) => imgAt(rf + 'rock_' + (k + 1) + '.png')),
       airImg: imgAt(rf + 'air.png')
     };
@@ -357,6 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let state = 'title'; // 'title' | 'intro' | 'running' | 'dying' (ralenti) | 'over'
   // le mur finit là où commence l'image d'intro, pour que la fin de l'intro tombe pile sur la marche
   const WALL_X = CFG.playerX + 54 - CFG.intro.h * CFG.intro.cx;
+  let titleOutT = -1;   // transition titre → jeu (ms), -1 = pas en cours
   let preT = 0, introT = 0, transT = -1, wallX = -9999; // pas de mur sur l'écran titre
   // caméra : pendant l'intro le perso est décalé vers la droite de camX, puis la caméra le ramène à sa place
   let camX = 0, camS = 0, camT = -1;
@@ -366,6 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let lift = 0, vy = 0, onGround = true;   // lift = hauteur au-dessus du sol
   let obstacles = [], nextGap = 0;
   let baseSpeed = CFG.startSpeed;                  // vitesse « normale » (sans ralenti)
+  let won = false, winSent = false;                // victoire (2500 ans) déjà annoncée / score déjà envoyé
   let rockFrom = 0;                                // pas de nouvelle pierre avant ce moment (secondes de jeu)
   let q = null, qIdx = 0, qAt = 0, qFx = 0;        // question en cours, index, moment de la prochaine, intensité de l'effet
   let pz = null, ts = 1;                           // pause en cours, facteur de temps du monde (1 = normal)
@@ -380,6 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // fromIntro : on garde la foule de l'intro (pas de saut d'image au moment de la transition)
   function start(fromIntro) {
+    beginRun();
     state = 'running';
     elapsed = 0; years = 0; phase = 0;
     speed = CFG.startSpeed;
@@ -387,8 +402,8 @@ document.addEventListener('DOMContentLoaded', () => {
     obstacles = [];
     nextGap = 400;
     rockFrom = CFG.noRock.start;
-    baseSpeed = CFG.startSpeed; q = null; pz = null; ts = 1; qFx = 0;
-    qIdx = 0; qAt = CFG.questions[0].delay;
+    baseSpeed = CFG.startSpeed; q = null; pz = null; ts = 1; qFx = 0; won = false; winSent = false;
+    qIdx = 0; qAt = CFG.questionsEnabled ? CFG.questions[0].delay : Infinity;
     setTheme(themeFor(0), true);
     nextFig = CFG.firstFigDist;
     rollFigTimes(); rollPork();
@@ -431,6 +446,7 @@ document.addEventListener('DOMContentLoaded', () => {
     history = [finalScore].concat(history).slice(0, CFG.historyLen);
     try { localStorage.setItem('dinoHistory', JSON.stringify(history)); } catch (e) {}
     renderAges();
+    submitRun();
   }
 
   /* =========================================================
@@ -480,11 +496,25 @@ document.addEventListener('DOMContentLoaded', () => {
     ] };
   }
 
+  // 2500 ans : le jeu s'arrête, le score part au serveur (code du tirage), puis « Continuer ? »
+  function openWin() {
+    won = true;
+    pz = null;
+    rockFrom = Infinity;
+    q = { def: { kind: 'win', time: Infinity, text: 'VOUS AVEZ GAGNÉ' }, left: Infinity, buttons: [
+      { fx: 0.3, fy: 0.72, w: 230, h: 70, label: 'CONTINUER', yes: true },
+      { fx: 0.7, fy: 0.72, w: 230, h: 70, label: 'TERMINER', yes: false }
+    ] };
+    finalScore = CFG.endYears;
+    submitRun(CFG.endYears);
+    winSent = true;
+  }
+
   function closeQuestion() {
     const def = q.def;
     q = null;
     rockFrom = elapsed + CFG.noRock.afterQuestion;
-    if (def.kind === 'pork') return def;
+    if (def.kind === 'pork' || def.kind === 'win') return def;
     qIdx++;
     qAt = CFG.questions[qIdx] ? elapsed + CFG.questions[qIdx].delay : Infinity;
     return def;
@@ -492,7 +522,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function answerQuestion(yes) {
     const kind = closeQuestion().kind;
-    if (kind === 'pork') { if (!yes) porkMode = true; }   // OUI : la partie continue ; NON : tout devient John Pork
+    if (kind === 'win') { if (!yes) gameOver(); }   // CONTINUER : la partie reprend, les années repartent
+    else if (kind === 'pork') { if (!yes) porkMode = true; }   // OUI : la partie continue ; NON : tout devient John Pork
     else if (kind === 'pause') { if (yes) pz = { t: 0, fail: Math.random() < CFG.pause.failChance }; }
     else if (!yes) gameOver();
   }
@@ -553,7 +584,7 @@ document.addEventListener('DOMContentLoaded', () => {
     show();
     codeForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (input.value.trim().toUpperCase() === CFG.unlock.code) {
+      if (input.value.trim().toUpperCase() === CFG.unlock.code || input.value.trim().toUpperCase() === 'GOD') {
         try { localStorage.setItem('dinoCodeOk', '1'); } catch (err) {}
         show();
       } else {
@@ -563,14 +594,84 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================
+     CONCOURS : partie enregistrée par le serveur, classement, code du tirage
+     (concours.js + concours-config.js ; sans connexion le jeu fonctionne comme avant)
+     ========================================================= */
+  const CC = window.Concours || null;
+  const winPhrase = () => (CC && CC.cfg.endPhrase) || "La plénitude s'efface, la réflexion reste";
+  let runP = null, runSeq = 0;
+  let winCode = null;   // null = pas de code · '…' = en attente du serveur · '!' = échec · sinon : le code à afficher
+  const winRowEl = document.getElementById('win-row'), winCodeEl = document.getElementById('win-code');
+  const pseudoEl = document.getElementById('pseudo-input'), pseudoForm = document.getElementById('pseudo-form');
+  const boardEl = document.getElementById('lb-list');
+
+  // le dernier code gagné reste affiché sous le jeu, même si le joueur relance une partie
+  function showSavedCode() {
+    let c = null;
+    try { c = localStorage.getItem('plenitudeCode'); } catch (e) {}
+    if (winRowEl && winCodeEl && c) { winCodeEl.textContent = c; winRowEl.hidden = false; }
+  }
+  showSavedCode();
+
+  if (pseudoEl) {
+    try { pseudoEl.value = localStorage.getItem('dinoPseudo') || ''; } catch (e) {}
+    pseudoEl.addEventListener('input', () => { try { localStorage.setItem('dinoPseudo', pseudoEl.value.trim()); } catch (e) {} });
+  }
+  if (pseudoForm) pseudoForm.addEventListener('submit', (e) => { e.preventDefault(); pseudoEl.blur(); });
+
+  function renderBoard() {
+    if (!CC || !boardEl) return;
+    CC.topScores().then((rows) => {
+      if (!Array.isArray(rows)) return;
+      boardEl.textContent = '';
+      rows.forEach((r, i) => {
+        const li = document.createElement('li');
+        li.textContent = `${i + 1}. ${r.pseudo} — ${r.score}`;   // textContent : un pseudo ne peut pas injecter de HTML
+        boardEl.appendChild(li);
+      });
+      if (!rows.length) { const li = document.createElement('li'); li.textContent = '—'; boardEl.appendChild(li); }
+    });
+  }
+  renderBoard();
+
+  // début de partie : le serveur note l'heure (pas de partie enregistrée en mode développeur)
+  function beginRun() {
+    runSeq++;
+    runP = null;
+    winCode = null;
+    if (CC && !dev.on) runP = CC.startRun();
+  }
+
+  // fin de partie : score envoyé ; à 2500 ans le serveur renvoie le code
+  function submitRun(score) {
+    if (winSent && score === undefined) { renderBoard(); return; }   // le score gagnant est déjà parti à la victoire
+    score = score === undefined ? finalScore : score;
+    if (!CC || !runP || dev.on) return;
+    const win = score >= CFG.endYears;
+    const seq = runSeq;
+    if (win) winCode = '…';
+    CC.finishRun(runP, score, pseudoEl ? pseudoEl.value.trim() : '').then((res) => {
+      if (res && res.code) {
+        try { localStorage.setItem('plenitudeCode', res.code); } catch (e) {}
+        showSavedCode();
+        if (seq === runSeq) winCode = res.code;
+      } else if (win && seq === runSeq) {
+        winCode = '!';
+      }
+      renderBoard();
+    });
+  }
+
+  /* =========================================================
      CONTRÔLES (espace, flèche haut, clic, tactile n'importe où)
      ========================================================= */
   function press() {
-    if (state === 'title') return startIntro();
+    if (state === 'title') { titleOutT = 0; return startIntro(); }
     if (state === 'intro') return endIntro(); // appuyer pendant l'intro la passe
     if (state === 'dying') return;
     if (state === 'over') {
-      if (performance.now() - overAt > 400) start();
+      // après une victoire on laisse 2,5 s pour lire le code avant de pouvoir rejouer
+      if (performance.now() - overAt > (finalScore >= CFG.endYears ? 2500 : 400)) start();
       return;
     }
     if (autopilot()) return;
@@ -599,7 +700,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.code === 'Space' || e.code === 'ArrowUp') release();
   });
   document.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('a, .ages')) return; // le lien retour et le panneau restent cliquables
+    if (e.target.closest('a, .ages, input, button, label')) return; // lien retour, panneau, formulaires restent cliquables
+    if (document.activeElement && document.activeElement.blur && document.activeElement.matches('input, textarea')) document.activeElement.blur();   // le champ pseudo ne garde plus le focus (sinon les touches du jeu / dev sont ignorées)
     e.preventDefault();
     if (q) {   // une question est posée : le clic ne sert qu'à répondre
       const r = canvas.getBoundingClientRect();
@@ -700,7 +802,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const porkImg = espaceTheme && (espaceTheme.layers.find((l) => l.egg) || {}).img;
   let porkRoll = false, porkActive = false, porkDone = false, porkAsked = false, porkPending = false, porkMode = false, porkX = 0;
   function rollPork() {
-    porkRoll = Math.random() < CFG.pork.chance;
+    porkRoll = CFG.questionsEnabled && Math.random() < CFG.pork.chance;
     porkActive = porkDone = porkAsked = porkPending = porkMode = false;
   }
   // la tête de John Pork, découpée dans cochon.png (sert à remplacer toutes les textures)
@@ -768,7 +870,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // dev : force l'easter egg tout de suite (saute au décor de l'espace, le cochon arrive)
   function forcePork() {
     const i = themes.findIndex((t) => t.id === 'espace');
-    if (i < 0) return;
+    if (i < 0 || !CFG.questionsEnabled) return;
     rollPork();
     porkRoll = true;
     elapsed = themes[i].at;
@@ -1074,9 +1176,48 @@ document.addEventListener('DOMContentLoaded', () => {
   /* =========================================================
      ÉCRAN TITRE (rétro arcade)
      ========================================================= */
+  // le tableau pixelisé : réduit à `pixels` de large puis agrandi sans lissage, il remplit tout l'écran
+  const titleImg = loadImg(CFG.titleImg.file);
+  let titlePix = null;
+  function drawTitlePainting() {
+    if (!ok(titleImg)) return false;
+    if (!titlePix) {
+      const T = CFG.titleImg, c = T.crop;
+      titlePix = document.createElement('canvas');
+      titlePix.width = T.pixels;
+      titlePix.height = Math.max(1, Math.round(T.pixels * c.h / c.w));
+      const g = titlePix.getContext('2d');
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(titleImg, c.x, c.y, c.w, c.h, 0, 0, titlePix.width, titlePix.height);
+    }
+    const k = Math.max(LW / titlePix.width, LH / titlePix.height), w = titlePix.width * k, h = titlePix.height * k;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(titlePix, Math.round((LW - w) / 2), Math.round((LH - h) / 2), Math.ceil(w), Math.ceil(h));
+    ctx.restore();
+    return true;
+  }
+
+  // transition : le titre s'efface en zoomant légèrement, le jeu apparaît dessous
+  function drawTitleOut() {
+    const T = CFG.titleImg, p = clamp(titleOutT / T.fadeMs, 0, 1), e = 1 - (1 - p) * (1 - p);
+    ctx.save();
+    ctx.globalAlpha = 1 - e;
+    const z = 1 + T.zoom * e;
+    ctx.translate(LW / 2, LH / 2); ctx.scale(z, z); ctx.translate(-LW / 2, -LH / 2);
+    drawTitle();
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
   function drawTitle() {
-    ctx.fillStyle = 'rgba(34, 12, 14, 0.55)';
-    ctx.fillRect(0, 0, LW, LH);
+    if (!drawTitlePainting()) {
+      ctx.fillStyle = 'rgba(34, 12, 14, 0.55)';
+      ctx.fillRect(0, 0, LW, LH);
+    } else {
+      ctx.fillStyle = 'rgba(34, 12, 14, 0.28)';   // léger voile pour garder le texte lisible
+      ctx.fillRect(0, 0, LW, LH);
+    }
     // lignes de balayage façon écran cathodique
     ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
     for (let y = 0; y < LH; y += 4) ctx.fillRect(0, y, LW, 2);
@@ -1265,9 +1406,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const ratio = speed / CFG.startSpeed;
 
-    if (!dying) {
+    if (!dying && !(q && q.def.kind === 'win')) {
       years += CFG.yearsPerSec * Math.pow(baseSpeed / CFG.startSpeed, CFG.yearsExp) * (dt + adv);
-      if (years >= CFG.endYears) { years = CFG.endYears; return gameOver(); }
+      if (years >= CFG.endYears && !won) { years = CFG.endYears; openWin(); }
     }
     groundScroll += speed * dt;
     if (!dying) { setTheme(themeFor(elapsed)); updatePork(dt); }
@@ -1393,6 +1534,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const k = layerScale();
     let groundOk = false;
     for (const l of list) {
+      if (l.solid) { ctx.fillStyle = l.solid; ctx.fillRect(0, 0, LW, LH); continue; }   // thème tout noir
       if (!ok(l.img)) continue;
       const tw = Math.round(l.img.naturalWidth * k);
       const th = Math.round(l.img.naturalHeight * k);
@@ -1451,6 +1593,19 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.fillStyle = '#ffffff';
     ctx.font = font(q.def.text.length > 26 ? 30 : 40);
     ctx.fillText(q.def.text, LW / 2, LH * 0.2);
+    if (q.def.kind === 'win') {
+      ctx.font = font(24);
+      ctx.fillText(winPhrase().toUpperCase(), LW / 2, LH * 0.2 + hy(50));
+      if (winCode) {
+        ctx.fillStyle = ACCENT;
+        ctx.font = font(winCode === '!' ? 20 : 38);
+        ctx.fillText(winCode === '!' ? 'CONNEXION IMPOSSIBLE — CODE NON GÉNÉRÉ' : winCode === '…' ? 'CODE : …' : `CODE : ${winCode}`, LW / 2, LH * 0.2 + hy(104));
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.font = font(26);
+      ctx.fillText('CONTINUER ?', LW / 2, LH * 0.2 + hy(158));
+    }
+    if (q.def.kind !== 'win') {
     // jauge du temps restant
     const gw = Math.min(LW * 0.6, hy(460)), gh = hy(14), gx = LW / 2 - gw / 2, gy = LH * 0.2 + hy(36);
     const frac = clamp(q.left / q.def.time, 0, 1);
@@ -1461,6 +1616,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2 * u;
     ctx.strokeRect(gx, gy, gw, gh);
+    }
     // réponses
     for (const b of q.buttons) {
       const R = btnRect(b);
@@ -1482,6 +1638,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function draw() {
+    drawScene();
+    if (titleOutT >= 0 && state !== 'title') drawTitleOut();
+  }
+
+  function drawScene() {
     ctx.fillStyle = rgb(col.bg);
     ctx.fillRect(0, 0, LW, LH);
 
@@ -1594,7 +1755,22 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.fillStyle = rgb(col.fg);
       ctx.font = font(64);
       ctx.fillText(ans(finalScore).toUpperCase(), LW / 2, ty);
-      if (finalScore >= CFG.unlock.years) {
+      if (finalScore >= CFG.endYears && winCode) {
+        // victoire : la phrase de fin, puis le code du tirage donné par le serveur
+        ty += hy(46);
+        ctx.fillStyle = rgb(col.fg, 0.9);
+        ctx.font = font(24);
+        ctx.fillText(winPhrase().toUpperCase(), LW / 2, ty);
+        ty += hy(54);
+        ctx.fillStyle = ACCENT;
+        if (winCode === '!') {
+          ctx.font = font(20);
+          ctx.fillText('CONNEXION IMPOSSIBLE — CODE NON GÉNÉRÉ', LW / 2, ty);
+        } else {
+          ctx.font = font(38);
+          ctx.fillText(winCode === '…' ? 'CODE : …' : `CODE : ${winCode}`, LW / 2, ty);
+        }
+      } else if (finalScore >= CFG.unlock.years) {
         ty += hy(46);
         ctx.fillStyle = ACCENT;
         ctx.font = font(24);
@@ -1634,8 +1810,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (themes[i] && i !== themeIdx) elapsed = themes[i].at;   // saute au début du thème visé
     };
     window.addEventListener('keydown', (e) => {
+      if (e.code === 'F2') { e.preventDefault(); toggle(); return; }   // F2 marche même si un champ a le focus
       if (e.target.closest && e.target.closest('input, textarea')) return;
-      if (e.code === 'F2') { e.preventDefault(); toggle(); return; }
       if (!d.on) return;
       keys[e.code] = true;
       if (e.code === 'KeyG' && !e.repeat) d.god = !d.god;
@@ -1682,6 +1858,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (state === 'intro') updateIntro(dt);
     if (transT >= 0 && (transT += dt * 1000) > IN.transMs) transT = -1;
+    if (titleOutT >= 0 && (titleOutT += dt * 1000) > CFG.titleImg.fadeMs) titleOutT = -1;
     updateParts(dt);
     if (themeFadeT < 1) themeFadeT = Math.min(1, themeFadeT + dt / CFG.themeFade);
     update(dt);

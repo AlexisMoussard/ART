@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alexis Moussard — Œuvre</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css?v=26">
+  <style>
+    /* ===== PAGE ŒUVRE : tableau à gauche, mood board des détails dessous, texte à droite. Aucune animation. ===== */
+    .work-header {
+      position: sticky; top: 0; z-index: 100; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-default);
+      box-shadow: 0 0 0 100vmax var(--bg-default);
+      clip-path: inset(0 -100vmax);
+    }
+    .work-back {
+      color: var(--text-main); text-decoration: none;
+      font-family: 'Mont-Bold', sans-serif; font-size: 1.1rem;
+      letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .work-back:hover { opacity: .6; }
+
+    .work-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 0.42fr);
+      gap: clamp(32px, 5vw, 80px);
+      align-items: start;
+      width: min(100%, 1280px); margin: clamp(16px, 4vh, 40px) auto 0;
+    }
+    .work-main { min-width: 0; }
+
+    /* le tableau (photo rognée : pas de mur blanc à couper) */
+    .work-painting img { display: block; width: 100%; height: auto; }
+
+    /* mood board : les détails collés les uns aux autres, ensemble ils forment un rectangle */
+    .mood {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0;
+      margin-top: clamp(20px, 3vh, 32px);
+    }
+    .mood figure { margin: 0; overflow: hidden; aspect-ratio: 3 / 2; background: var(--bg-default); }
+    .mood img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mood figure:nth-child(-n+2) { grid-column: span 3; }   /* 2 grands en haut */
+    .mood figure:nth-child(n+3)  { grid-column: span 2; }   /* 3 plus petits en bas */
+
+    /* texte à droite, collé en haut de la page */
+    .work-side { position: sticky; top: 96px; }
+    .work-title {
+      font-family: 'Mont-Bold', sans-serif; text-transform: uppercase;
+      font-size: clamp(1.8rem, 3.4vw, 3rem); letter-spacing: -0.02em; line-height: 1.05;
+    }
+    .work-meta {
+      margin-top: 18px;
+      font-family: 'Mont-Regular', sans-serif; font-size: .95rem;
+      color: var(--text-muted); line-height: 1.7;
+    }
+    .work-meta b { font-weight: normal; color: var(--text-main); }
+    .work-cta { margin-top: 24px; }
+    .work-details { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); list-style: none; }
+    .work-details li {
+      font-family: 'Mont-Regular', sans-serif; font-size: .9rem; letter-spacing: .04em;
+      color: var(--text-muted); padding: 6px 0;
+    }
+    .work-details li span { color: var(--text-main); margin-right: 10px; }
+    .work-error { text-align: center; margin: 20vh auto; font-family: 'Mont-Regular', sans-serif; color: var(--text-muted); }
+    .work-end { width: min(100%, 1280px); margin: 56px auto 0; padding-top: 24px; border-top: 1px solid var(--line); }
+
+    @media (max-width: 860px) {
+      .work-layout { grid-template-columns: 1fr; }
+      .work-side { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="work-header">
+    <a class="work-back" href="index.html">← Retour</a>
+  </header>
+
+  <main id="work">
+    <p class="work-error" id="workError" hidden>Œuvre introuvable.</p>
+
+    <div class="work-layout" id="workLayout">
+      <div class="work-main">
+        <div class="work-painting"><img id="workImg" alt=""></div>
+        <div class="mood" id="mood"></div>
+      </div>
+
+      <aside class="work-side">
+        <h1 class="work-title" id="workTitle"></h1>
+        <p class="work-meta" id="workMeta"></p>
+        <div class="work-cta"><a class="modal-acquire-btn" href="mailto:alexis.moussard2004@gmail.com" id="workMail">Se renseigner / Acquérir</a></div>
+        <ul class="work-details" id="workDetails"></ul>
+      </aside>
+    </div>
+
+    <div class="work-end"><a class="work-back" href="index.html">← Retour aux œuvres</a></div>
+  </main>
+
+  <script>
+    // Une entrée par tableau. Pour ajouter une œuvre : copier le bloc « deter », changer l'image et les détails.
+    // zooms : { src: image découpée dans le tableau, cap: titre court }
+    const WORKS = {
+      deter: {
+        title: 'Plénitude ?',
+        img: 'images/crop/deter2.jpg',
+        technique: 'Acrylique sur toile',
+        dims: '74 x 54,5 cm',
+        price: 'Sur demande',
+        zooms: [
+          { src: 'images/zoom/deter_1_horizon.jpg',  cap: "L'horizon" },
+          { src: 'images/zoom/deter_2_tete.jpg',     cap: 'La tête' },
+          { src: 'images/zoom/deter_4_figures.jpg',  cap: 'Les figures' },
+          { src: 'images/zoom/deter_3_ombres.jpg',   cap: 'Les ombres' },
+          { src: 'images/zoom/deter_5_matiere.jpg',  cap: 'La matière' }
+        ]
+      }
+    };
+
+    const id = new URLSearchParams(location.search).get('o') || 'deter';
+    const w = WORKS[id];
+    if (!w) {
+      document.getElementById('workLayout').hidden = true;
+      document.getElementById('workError').hidden = false;
+    } else {
+      document.title = w.title + ' — Alexis Moussard';
+      const img = document.getElementById('workImg');
+      img.src = w.img; img.alt = w.title;
+      document.getElementById('workTitle').textContent = w.title;
+      document.getElementById('workMeta').innerHTML = `<b>${w.technique}</b><br>${w.dims}<br>${w.price}`;
+      document.getElementById('workMail').href = 'mailto:alexis.moussard2004@gmail.com?subject=' + encodeURIComponent(w.title);
+
+      const mood = document.getElementById('mood');
+      const list = document.getElementById('workDetails');
+      (w.zooms || []).forEach((z, i) => {
+        const f = document.createElement('figure');
+        const im = document.createElement('img');
+        im.src = z.src; im.alt = z.cap; im.loading = 'lazy';
+        f.appendChild(im);
+        mood.appendChild(f);
+
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${String(i + 1).padStart(2, '0')}</span>${z.cap}`;
+        list.appendChild(li);
+      });
+    }
+  </script>
+</body>
+</html>

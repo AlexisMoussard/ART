@@ -9,11 +9,12 @@
     // target = où il est caché (sélecteur CSS), index = n-ième élément de ce sélecteur,
     // x / y = position en % à l'intérieur de cet élément, size = taille en px
     items: [
-      { id: 'DERPESSED_A', target: '.artwork-card', index: 6, x: 90, y: 10, size: 46 },
-      { id: 'TIRED_A',     target: '.hero-logo-zone', x: 6,  y: 78, size: 72 },
-      { id: 'CHILL_A',     target: '.artwork-card', index: 1, x: 88, y: 92, size: 56 },
-      { id: 'CHEER_A',     target: '.artwork-card', index: 4, x: 9,  y: 92, size: 64 },
-      { id: 'RESTFUL_A',   target: '.eyes-section-title', x: 96, y: 50, size: 40 }
+      // images recadrées au contour du personnage (images/secret/) : size = sa plus grande dimension en px
+      { id: 'DERPESSED_A', target: '.artwork-card', index: 6, x: 91, y: 10, size: 44 },
+      { id: 'TIRED_A',     target: '.hero-logo-zone', x: 6,  y: 78, size: 54 },   // au début : dans la zone du marcheur, comme avant
+      { id: 'CHILL_A',     target: '.artwork-card', index: 1, x: 87, y: 92, size: 58 },
+      { id: 'CHEER_A',     target: '.artwork-card', index: 4, x: 9,  y: 92, size: 54 },
+      { id: 'RESTFUL_A',   target: '.eyes-section-title', x: 96, y: 50, size: 38 }
     ],
 
     // le GIF principal compte aussi : il suffit de cliquer dessus
@@ -43,6 +44,24 @@
     .secret-item img { width:100%; height:100%; object-fit:contain; display:block; pointer-events:none; }
     .secret-item:hover { transform:translate(-50%,-50%) scale(1.15); }
     .secret-item.taken { opacity:0; transform:translate(-50%,-50%) scale(1.8); pointer-events:none; }
+    /* bouton Jeu débloqué : le bonhomme à côté se penche vers la souris, saute au survol, s'écrase au clic */
+    .secret-game { display:inline-flex; align-items:flex-end; gap:10px; height:100%; }
+    .secret-game-fig { display:block; height:54px; padding:0; align-self:center; -webkit-tap-highlight-color:transparent; }
+    .secret-game-fig img { height:100%; width:auto; display:block; transform-origin:50% 100%;
+      transform:rotate(var(--lean,0deg)); transition:transform .25s ease-out; pointer-events:none; user-select:none; }
+    .secret-game:hover .secret-game-fig img, .secret-game-fig:focus-visible img { animation:secretHop .55s ease-in-out infinite; }
+    .secret-game-fig.squash img { animation:secretSquash .4s ease-out; }
+    @keyframes secretHop {
+      0%, 100% { transform:rotate(var(--lean,0deg)) translateY(0) scale(1,1); }
+      45%      { transform:rotate(var(--lean,0deg)) translateY(-10px) scale(.95,1.06); }
+      90%      { transform:rotate(var(--lean,0deg)) translateY(0) scale(1.06,.94); }
+    }
+    @keyframes secretSquash {
+      0%   { transform:rotate(var(--lean,0deg)) scale(1.18,.78); }
+      60%  { transform:rotate(var(--lean,0deg)) scale(.92,1.12); }
+      100% { transform:rotate(var(--lean,0deg)) scale(1,1); }
+    }
+    @media (prefers-reduced-motion: reduce) { .secret-game:hover .secret-game-fig img, .secret-game-fig.squash img { animation:none; } }
     .secret-gif-found { animation:secretBump .4s ease; }
     .secret-pulse { position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:0; background:${CFG.pink}; }
 
@@ -99,13 +118,42 @@
     requestAnimationFrame(() => popup.classList.add('active'));
   }
 
+  /* ---------- bouton Jeu débloqué : bonhomme + texte, réactifs à la souris ---------- */
+  function showGameButton() {
+    const wrap = document.createElement('div');
+    wrap.className = 'secret-game';
+    const fig = document.createElement('a');
+    fig.className = 'secret-game-fig';
+    fig.href = gameBtn.getAttribute('href') || 'game.html';
+    fig.setAttribute('aria-hidden', 'true');
+    fig.tabIndex = -1;
+    fig.innerHTML = `<img src="${CFG.folder}jeu_btn.png" alt="" draggable="false">`;
+    gameBtn.parentNode.insertBefore(wrap, gameBtn);
+    wrap.appendChild(fig);
+    wrap.appendChild(gameBtn);
+    gameBtn.style.display = '';
+    gameBtn.style.alignSelf = 'center';
+
+    fig.addEventListener('click', () => { fig.classList.remove('squash'); void fig.offsetWidth; fig.classList.add('squash'); });
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const img = fig.firstChild;
+      window.addEventListener('pointermove', (e) => {
+        const r = img.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        const k = Math.max(0, 1 - Math.hypot(dx, dy) / 420);   // réagit dans un rayon de ~420 px
+        fig.style.setProperty('--lean', (Math.max(-1, Math.min(1, dx / 260)) * 16 * k).toFixed(1) + 'deg');
+      }, { passive: true });
+    }
+    return wrap;
+  }
+
   /* ---------- déblocage ---------- */
   function unlock() {
     pulse();
     setTimeout(() => {
+      const wrap = showGameButton();
       if (counter) counter.remove();
-      gameBtn.style.display = '';
-      gameBtn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' });
+      wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' });
       showPopup();
     }, CFG.pulseMs * 0.3);
   }
@@ -149,7 +197,7 @@
       btn.style.width = btn.style.height = (item.size || 48) + 'px';
       btn.style.left = (onBody ? 8 + n * 20 : item.x) + '%';
       btn.style.top = (onBody ? 15 + n * 16 : item.y) + '%';
-      btn.innerHTML = `<img src="${src(item.id)}" alt="" draggable="false">`;
+      btn.innerHTML = `<img src="${CFG.folder}secret/${item.id}${CFG.ext}" alt="" draggable="false">`;
       btn.addEventListener('click', (e) => {
         e.stopPropagation(); // ne pas ouvrir la modale d'une peinture
         e.preventDefault();

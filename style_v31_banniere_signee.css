@@ -1,0 +1,1002 @@
+/* =========================================================
+   1. DÉCLARATION DES POLICES MONT (DOSSIER FONTS/)
+   ========================================================= */
+@font-face {
+  font-family: 'Mont-Black';
+  src: url('fonts/Mont-Black.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mont-Bold';
+  src: url('fonts/Mont-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mont-Regular';
+  src: url('fonts/Mont-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mont-ExtraLight';
+  src: url('fonts/Mont-ExtraLight.ttf') format('truetype');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =========================================================
+   2. VARIABLES, RESET & TRANSITION DE FOND DYNAMIQUE
+   ========================================================= */
+:root {
+  /* même blanc que le mur des photos (mesuré sur sidibou2 : 246,247,248) */
+  --bg-default: #f6f7f8;
+  --bg-overlay: rgba(246, 247, 248, 0.97);
+  --line: rgba(17, 17, 19, 0.14);
+  --text-main: #111113;
+  --text-muted: #777777;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  min-height: 100%;
+  /* les blocs "pleine largeur" (100vw) dépassent de la largeur de la scrollbar verticale :
+     on coupe le débordement horizontal sans créer de conteneur de scroll (le header sticky reste ok) */
+  overflow-x: clip;
+  background-color: var(--bg-default);
+  transition: background-color 0.8s ease;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg-default);
+  color: var(--text-main);
+  font-family: 'Mont-Regular', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding: 0 clamp(16px, 3vw, 40px) 120px;
+  max-width: 1500px;
+  margin: 0 auto;
+  overflow-x: clip;
+}
+
+/* =========================================================
+   3. HEADER FIXE : JEU À GAUCHE, INFO À DROITE
+   ========================================================= */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  /* bande blanche permanente, pleine largeur, qui passe par-dessus les images */
+  background: var(--bg-default);
+  box-shadow: 0 0 0 100vmax var(--bg-default);
+  clip-path: inset(0 -100vmax);
+}
+
+.btn-game, 
+.btn-info {
+  background: transparent;
+  color: var(--text-main);
+  border: none;
+  font-family: 'Mont-Bold', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.main-nav {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: clamp(18px, 3.2vw, 48px);
+}
+.main-nav a {
+  font-family: 'Mont-Bold', sans-serif;
+  font-size: clamp(0.78rem, 1vw, 0.95rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-main);
+  text-decoration: none;
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.25s ease, opacity 0.25s ease;
+}
+.main-nav a:hover { border-bottom-color: currentColor; }
+html { scroll-behavior: smooth; }
+#oeuvres, #etudes { scroll-margin-top: 72px; }
+@media (max-width: 560px) { .main-nav { gap: 14px; } .main-nav a { letter-spacing: 0.08em; } }
+
+.btn-game:hover, 
+.btn-info:hover {
+  opacity: 0.6;
+  transform: scale(1.05);
+}
+
+/* =========================================================
+   4. ACCUEIL : CARROUSEL + TITRE + BONHOMME = UN SEUL ÉCRAN
+   ========================================================= */
+.landing {
+  /* hauteur d'écran moins l'en-tête (64px) ; svh = correct sur mobile avec la barre d'adresse */
+  height: calc(100vh - 64px);
+  height: calc(100svh - 64px);
+  min-height: 460px;
+  /* WHERE AM I ? (+ sous-titre) pile au centre de l'écran ; le bonhomme qui marche occupe la rangée du bas */
+  display: grid;
+  grid-template-rows: minmax(0, 0.55fr) auto minmax(0, 1.45fr);   /* 0.55 / 1.45 : WHERE AM I ? remonte vers le haut de l'écran */
+  align-items: stretch;
+  padding: clamp(20px, 5vh, 56px) 0 clamp(16px, 3vh, 32px);
+  margin-bottom: clamp(16px, 3vh, 36px);
+}
+
+/* --- carrousel --- */
+.strip {
+  --row: clamp(46px, 8vh, 80px);          /* TAILLE DES PEINTURES QUI DÉFILENT (hauteur d'une ligne) */
+  /* pleine largeur d'écran même si le body est limité à 1500px */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.4vh, 14px);
+  overflow: hidden;
+  flex: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.strip-row {
+  height: var(--row);
+  overflow: hidden;
+}
+
+.strip-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  gap: clamp(18px, 3vw, 44px);
+  padding-right: clamp(18px, 3vw, 44px);  /* même écart à la jonction des deux copies */
+  animation: strip-ltr 70s linear infinite;
+}
+
+.strip-row:nth-child(2) .strip-track {
+  animation-duration: 95s;
+  animation-delay: -30s;
+}
+
+.strip:hover .strip-track {
+  animation-play-state: paused;
+}
+
+/* gauche -> droite : on part décalé de la moitié et on revient à 0 */
+@keyframes strip-ltr {
+  from { transform: translateX(-50%); }
+  to   { transform: translateX(0); }
+}
+
+.strip-item {
+  height: calc(var(--row) * var(--h, 1));
+  margin-top: calc(var(--row) * (1 - var(--h, 1)) * var(--y, 0) * 2);  /* décalage dans la place libre */
+  align-self: flex-start;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.strip-item img {
+  height: 100%;
+  width: auto;
+  display: block;
+  pointer-events: none;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .strip-track { animation: none; }
+}
+
+/* --- titre --- */
+.hero-header {
+  grid-row: 2;
+  text-align: center;
+  padding: clamp(6px, 1.5vh, 20px) 0 0;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  flex: none;
+}
+
+.hero-title {
+  font-family: 'Mont-Black', sans-serif;
+  /* le texte fait ≈ 6,4 × la taille de police : 14,4vw = le plus grand qui tient sur une ligne (largeur utile du body) */
+  font-size: clamp(4rem, min(14.4vw, 27vh), 13.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  margin-bottom: clamp(10px, 2.2vh, 24px);
+}
+
+/* si le titre passe sur 2 lignes (téléphone), la coupure se fait toujours entre « WHERE » et « AM I ? » */
+.hero-title-line {
+  white-space: nowrap;
+}
+
+.hero-subtitle {
+  font-family: 'Mont-ExtraLight', sans-serif;
+  font-size: clamp(1.05rem, min(2.6vw, 3vh), 1.6rem);
+  line-height: 1.45;
+  color: #111111;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* --- bonhomme 3D qui marche en boucle (walk_site.webp) --- */
+.hero-logo-zone {
+  grid-row: 3;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding-top: clamp(8px, 2vh, 24px);
+  /* sans carrousel : la zone s'arrête à la hauteur du bonhomme, le reste de la place sert au centrage vertical */
+  max-height: calc(min(240px, 26vh) + clamp(8px, 2vh, 24px));
+}
+
+.hero-gif-wrapper {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: 100%;
+  max-height: min(240px, 26vh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-3d-gif {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transform: scale(1.15);   /* plus grand = il monte jusqu'au sous-titre et le touche */
+  transform-origin: 50% 100%;
+}
+
+/* =========================================================
+   6. GALERIE DE PEINTURES & CARTEL BLANC
+   ========================================================= */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(28px, 5vw, 80px);
+  row-gap: calc(clamp(32px, 4.8vw, 80px) + 76px);   /* +2 cm entre les lignes */     /* beaucoup d'air entre chaque ligne de tableaux */
+  align-items: start;
+}
+
+/* chaque tableau : la peinture à gauche, son cartel (titre + sous-titre/texte) à droite */
+.artwork-card {
+  --mf: 0.7;                              /* part de la largeur occupée par la photo (varie selon la ligne) */
+  --top: 0.2;                             /* où commence la peinture dans la photo (0 = haut, 1 = bas) : sert à aligner le titre */
+  --ar: 1;                                /* largeur / hauteur de la photo */
+  --l: 0.15;                              /* où commence la peinture à gauche : sert à caler les peintures sur un même bord de colonne */
+  --r: 0.9;                               /* où finit la peinture à droite : sert à rapprocher le cartel */
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: calc(var(--mf) * 100%) minmax(0, 1fr);
+  column-gap: 0;
+  align-items: start;
+  position: relative;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  cursor: pointer;
+  background: transparent;
+}
+
+.artwork-card[hidden] { display: none; }
+
+.artwork-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.artwork-media {
+  width: 100%;
+  margin-left: calc(var(--l) * -100%);   /* le mur vide à gauche déborde : le bord de la peinture tombe sur le bord de la colonne */
+  clip-path: inset(0 0 0 calc(var(--l) * 100%));   /* …et on rogne ce mur pour qu'il ne passe pas sur le cartel de la colonne voisine */
+  aspect-ratio: var(--ar, 1);
+  background: var(--bg-default);
+  overflow: hidden;
+}
+
+.artwork-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* cartel : le titre s'aligne en haut de la peinture (les photos ont ~15 % de mur vide autour) */
+.artwork-info {
+  background: transparent;
+  padding: 0;
+  /* haut du titre = haut de la peinture ; bord gauche du cartel = bord droit de la peinture + petit espace */
+  margin-top: calc(var(--top) * var(--mf) * 100cqw);
+  margin-left: calc((var(--r) - var(--l) - 1) * var(--mf) * 100cqw + clamp(10px, 1.4vw, 22px));
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  text-align: left;
+}
+
+.artwork-title {
+  font-family: 'Mont-Regular', sans-serif;
+  font-size: clamp(0.8rem, 1.05vw, 1rem);
+  font-weight: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: var(--text-main);
+}
+
+.artwork-meta {
+  display: block;
+  font-family: 'Mont-ExtraLight', 'Mont-Regular', sans-serif;
+  font-size: clamp(0.68rem, 0.85vw, 0.8rem);
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.artwork-meta .meta-line { display: block; }
+.artwork-meta .meta-text { display: block; margin-top: 0.9em; }
+
+/* ----- rythme de la page : grille de 6 colonnes (Naissance et Mouth = 3 + 3, les petits formats = 2 + 2 + 2, soit 3 par ligne) ----- */
+.gallery { column-gap: clamp(6px, 1.2vw, 19px); }
+main.gallery { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+main.gallery > .artwork-card { grid-column: span 2; }
+main.gallery > .hero-artwork { grid-column: 1 / -1; }
+main.gallery > :nth-child(2), main.gallery > :nth-child(3) { grid-column: span 3; }
+main.gallery > :nth-child(10) { grid-column: 5 / span 2; --mf: 0.62; }   /* Welcome : seul, à droite */
+
+/* 1. Plénitude : seul, le plus gros, calé à gauche, titre et texte à droite */
+.hero-artwork {
+  --mf: 0.759; --ar: 1.3803; --top: 0.0271; --l: 0.0271; --r: 0.9494;
+  grid-column: 1 / -1;
+  width: min(100%, 1300px);
+  justify-self: start;
+}
+.hero-artwork .artwork-title { font-size: clamp(1.4rem, 2.9vw, 2.8rem); letter-spacing: 0.08em; white-space: nowrap; }
+.hero-artwork .artwork-meta { font-size: clamp(0.72rem, 0.95vw, 0.9rem); }
+
+/* mesures de chaque photo rognée : --mf = largeur de la photo / largeur de la case ; --ar = largeur / hauteur de la photo ;
+   --top, --l, --r = où est la peinture dans la photo (en fraction de la largeur) */
+main.gallery > :nth-child(2) { --mf: 0.722; --ar: 1.0927; --top: 0.0280; --l: 0.0280; --r: 0.9684; }   /* Naissance */
+main.gallery > :nth-child(3) { --mf: 0.657; --ar: 0.9033; --top: 0.0303; --l: 0.0303; --r: 0.9263; }   /* Mouth */
+main.gallery > :nth-child(4) { --mf: 0.734; --ar: 1.4188; --top: 0.0262; --l: 0.0262; --r: 0.9101; }   /* Nez */
+main.gallery > :nth-child(5) { --mf: 0.708; --ar: 1.3550; --top: 0.0268; --l: 0.0268; --r: 1.0; }   /* Ghole */
+main.gallery > :nth-child(6) { --mf: 0.728; --ar: 1.1342; --top: 0.0257; --l: 0.0257; --r: 0.9092; }   /* Mort du nez */
+main.gallery > :nth-child(7) { --mf: 0.722; --ar: 1.1227; --top: 0.0262; --l: 0.0262; --r: 0.9151; }   /* Frustration */
+main.gallery > :nth-child(8) { --mf: 0.566; --ar: 0.9037; --top: 0.0309; --l: 0.0309; --r: 0.9343; }   /* GBS */
+main.gallery > :nth-child(9) { --mf: 0.437; --ar: 0.8667; --top: 0.0312; --l: 0.0312; --r: 0.8888; }   /* Sidi bou */
+
+/* haut des peintures d'une même ligne exactement à la même hauteur : --rt = le plus bas des "hauts de peinture" de la ligne
+   (le pourcentage de margin se calcule sur la largeur de la case, comme --mf : ça reste juste à toutes les tailles d'écran) */
+main.gallery > :nth-child(n+2):nth-child(-n+9) { margin-top: calc((var(--rt, 0) - var(--top) * var(--mf)) * 100%); }
+main.gallery > :nth-child(2), main.gallery > :nth-child(3) { --rt: 0.0202; }
+main.gallery > :nth-child(4), main.gallery > :nth-child(5), main.gallery > :nth-child(6) { --rt: 0.0192; }
+main.gallery > :nth-child(7), main.gallery > :nth-child(8), main.gallery > :nth-child(9) { --rt: 0.0189; }
+
+/* =========================================================
+   7. SECTION ÉTUDES (YEUX)
+   ========================================================= */
+.eyes-section {
+  margin-top: 180px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+
+
+.eyes-section-title {
+  font-family: 'Mont-Bold', sans-serif;
+  font-size: 1.2rem;
+  margin-bottom: 50px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+}
+
+
+/* études yeux : 4 colonnes sur une ligne, cartel sous la peinture, peintures alignées en haut et sur le bord gauche de leur colonne
+   (échelle commune : 5 cm = même taille partout) */
+.eyes-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(6px, 1.4vw, 19px); }
+.eyes-gallery .artwork-card { --rt: 0.0222; --H0: 0.8084; grid-template-columns: 1fr; row-gap: 0; margin-top: 0; }
+.eyes-gallery .artwork-card .artwork-media { margin-top: calc((var(--rt) - var(--top) * var(--mf)) * 100cqw); width: calc(var(--mf) * 100%); margin-left: calc(var(--l) * var(--mf) * -100%); }
+/* les titres tombent tous sur la même ligne (hauteur de la photo la plus haute) */
+.eyes-gallery .artwork-card .artwork-info { margin: calc((var(--H0) - var(--rt) + var(--top) * var(--mf) - var(--mf) / var(--ar)) * 100cqw) 0 0; }
+.eyes-gallery .artwork-card:nth-child(1) { --mf: 0.635; --ar: 1.1782; --top: 0.0255; --l: 0.0255; }
+.eyes-gallery .artwork-card:nth-child(2) { --mf: 0.862; --ar: 1.1220; --top: 0.0258; --l: 0.0258; }
+.eyes-gallery .artwork-card:nth-child(3) { --mf: 0.703; --ar: 1.6170; --top: 0.0263; --l: 0.0263; }
+.eyes-gallery .artwork-card:nth-child(4) { --mf: 0.703; --ar: 1.6170; --top: 0.0263; --l: 0.0263; }   /* Seye : mêmes réglages que Leye */
+
+/* =========================================================
+   7 bis. SECTION CONTACT (même style que les études)
+   ========================================================= */
+.contact-section {
+  margin-top: 180px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+  max-width: 900px;
+}
+.contact-section .eyes-section-title { margin-bottom: 40px; }
+.contact-lead {
+  font-family: 'Mont-Regular', sans-serif;
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  line-height: 1.6;
+  color: var(--text-main);
+  max-width: 640px;
+}
+.contact-list { list-style: none; margin-top: 48px; }
+.contact-list li {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  align-items: baseline;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.contact-list li:last-child { border-bottom: 1px solid var(--line); }
+.contact-label {
+  font-family: 'Mont-Bold', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.contact-list a {
+  font-family: 'Mont-Regular', sans-serif;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  color: var(--text-main);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.25s ease;
+}
+.contact-list a:hover { border-bottom-color: currentColor; }
+#contact { scroll-margin-top: 72px; }
+@media (max-width: 560px) {
+  .contact-list li { grid-template-columns: 1fr; gap: 6px; }
+}
+
+/* =========================================================
+   8. MODALE DÉTAIL ŒUVRE (AU CLIC)
+   ========================================================= */
+.artwork-modal {
+  position: fixed;
+  inset: 0;
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  background-color: var(--bg-overlay);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, background-color 0.4s ease;
+}
+
+.artwork-modal.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.artwork-modal-container {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  max-width: min(1250px, 96vw);   /* fenêtre agrandie : le tableau est mis en valeur */
+  width: 100%;
+  align-items: center;
+}
+
+.artwork-modal.active .modal-artwork-image {
+  animation: modalZoom 0.9s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes modalZoom {
+  from { transform: scale(1.12); opacity: 0.4; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+.artwork-modal-left {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--bg-default);
+  overflow: hidden;
+}
+
+.modal-artwork-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artwork-modal-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.modal-artwork-title {
+  font-family: 'Mont-Bold', sans-serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.modal-artwork-price {
+  font-family: 'Mont-Regular', sans-serif;
+  font-size: 1.3rem;
+  color: #333333;
+}
+
+.modal-details-table {
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  margin-top: 12px;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Mont-Regular', sans-serif;
+  font-size: 0.95rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding-bottom: 8px;
+}
+
+.modal-artwork-text {
+  font-family: 'Mont-Regular', sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #333333;
+  white-space: pre-line;
+}
+
+.modal-artwork-text[hidden] {
+  display: none;
+}
+
+.modal-label {
+  color: var(--text-muted);
+}
+
+.modal-val {
+  color: var(--text-main);
+}
+
+.modal-acquire-btn {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 14px 28px;
+  background: var(--text-main);
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Mont-Bold', sans-serif;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: 0;
+  text-align: center;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.modal-acquire-btn:hover {
+  transform: translateY(-2px);
+  background: #333333;
+}
+
+/* =========================================================
+   9. MODALES INFO (À PROPOS) & JEU
+   ========================================================= */
+.info-modal, 
+.game-modal {
+  overflow-y: auto;
+  position: fixed;
+  inset: 0;
+  background: var(--bg-overlay);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.info-modal.active, 
+.game-modal.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.close-modal {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: none;
+  border: none;
+  color: var(--text-main);
+  font-family: 'Mont-Bold', sans-serif;
+  font-size: 2.2rem;
+  cursor: pointer;
+}
+
+.info-content, 
+.game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  max-width: 850px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.about-portrait-wrapper {
+  width: min(400px, 78vw, 46vh);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.about-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.contact-links {
+  display: flex;
+  gap: 20px;
+}
+
+.contact-links a {
+  color: var(--text-main);
+  text-decoration: underline;
+}
+
+/* BANDE CONCOURS : rose doux, contour fin + ombre décalée légère ; la statue a son propre panneau éclairé à gauche */
+.promo-band {
+  --ink: #17151a;
+  --pink: #e04a7f;
+  --pink-deep: #b3285b;
+  --pink-soft: #ffe1ec;
+  position: relative;
+  width: min(100%, 1100px);
+  margin: clamp(28px, 5vw, 56px) auto clamp(28px, 4vh, 44px);
+  padding: 0 clamp(20px, 3.5vw, 44px) 0 0;
+  display: grid;
+  grid-template-columns: clamp(200px, 26vw, 300px) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(20px, 3.2vw, 44px);
+  background: linear-gradient(120deg, #fff1f6 0%, var(--pink-soft) 55%, #ffd0e1 100%);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 6px 6px 0 var(--ink);
+  overflow: hidden;
+}
+
+/* panneau de la statue : projecteur blanc, ombre au sol, statue en grand */
+.promo-visual {
+  align-self: stretch;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: clamp(18px, 2.4vw, 28px) 12px clamp(14px, 1.8vw, 20px);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 42%, #ffffff 0%, rgba(255, 255, 255, 0.85) 35%, rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg, #ffc3d8 0%, #f6a3c1 100%);
+  border-right: 2px solid var(--ink);
+}
+.promo-visual::after {               /* ombre douce sous le socle */
+  content: '';
+  position: absolute;
+  left: 50%; bottom: clamp(40px, 4.6vw, 52px);
+  width: 46%; height: 14px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(23, 21, 26, 0.28), transparent 70%);
+  z-index: 0;
+}
+.promo-statue {
+  position: relative; z-index: 1;
+  width: auto;
+  height: clamp(170px, 19vw, 240px);
+  filter: drop-shadow(0 10px 14px rgba(120, 20, 60, 0.25));
+  transition: transform 0.4s ease;
+}
+.promo-band:hover .promo-statue { transform: translateY(-4px) rotate(-2deg); }
+.promo-sign {
+  position: relative; z-index: 1;
+  margin-top: 10px;
+  font-family: 'Mont-Bold', sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.75;
+}
+
+.promo-text { padding: clamp(20px, 2.6vw, 30px) 0; }
+
+.promo-tag {
+  display: inline-block;
+  padding: 6px 12px 5px;
+  background: var(--pink);
+  color: #ffffff;
+  border-radius: 999px;
+  font-family: 'Mont-Bold', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.promo-lead {
+  margin-top: 14px;
+  font-family: 'Mont-Regular', sans-serif;
+  font-size: clamp(0.82rem, 1.2vw, 0.95rem);
+  letter-spacing: 0.02em;
+  color: #5b3a47;
+}
+
+.promo-question {
+  margin-top: 6px;
+  font-family: 'Mont-Black', 'Mont-Bold', sans-serif;
+  font-size: clamp(1.3rem, 2.7vw, 2.1rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* boutons cartoon : contour épais + ombre pleine, ils « s'enfoncent » au clic */
+.promo-btn {
+  flex: none;
+  padding: 11px 18px;
+  background: #ffffff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: 'Mont-Bold', sans-serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+}
+.promo-btn:hover { background: #ffffff; color: var(--pink-deep); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.promo-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+#openPractical::after { content: ' →'; }
+
+/* action principale : plus grosse, rose */
+.promo-btn-sm {
+  padding: 12px 26px;
+  background: var(--pink);
+  color: #ffffff;
+  font-size: 0.86rem;
+}
+.promo-btn-sm:hover { background: #f05f92; color: #ffffff; }
+.promo-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+/* Formulaires de la bande concours : code, puis inscription */
+.promo-form[hidden], .promo-done[hidden] { display: none; }
+.promo-form {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px 12px;
+}
+.promo-form input {
+  width: min(100%, 15em);
+  padding: 11px 14px;
+  background: #ffffff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  font-family: 'Mont-Regular', sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  outline: none;
+  transition: box-shadow 0.15s ease;
+}
+.promo-form input::placeholder { color: rgba(23, 21, 26, 0.4); }
+.promo-form input:focus { box-shadow: 3px 3px 0 var(--pink); }
+#promoCode { text-transform: uppercase; letter-spacing: 0.2em; width: min(100%, 10em); font-family: 'Mont-Bold', sans-serif; }
+.promo-msg, .promo-small, .promo-done {
+  flex-basis: 100%;
+  font-family: 'Mont-Regular', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+}
+.promo-msg { min-height: 1.1em; color: #b3285b; font-family: 'Mont-Bold', sans-serif; }
+.promo-small { opacity: 0.7; font-size: 0.74rem; }
+.promo-done { margin-top: 14px; font-size: 1rem; font-family: 'Mont-Bold', sans-serif; color: #b3285b; }
+
+.todo {
+  font-family: 'Mont-ExtraLight', sans-serif;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 700px) {
+  .promo-band {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    padding: 0 20px 24px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .promo-visual { width: calc(100% + 40px); margin: 0 -20px; border-right: 0; border-bottom: 2px solid var(--ink); }
+  .promo-statue { height: 200px; }
+  .promo-text { min-width: 0; width: 100%; padding: 20px 0 8px; }
+  .promo-form { justify-content: center; }
+  .promo-form input, #promoCode { width: min(100%, 12em); }
+}
+
+/* ESPACE DE JEU CANVA */
+.game-container h2 {
+  font-family: 'Mont-Bold', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+#gameCanvas {
+  background: var(--bg-default);
+  border: 1px solid var(--line);
+  border-bottom: 2px solid #111113;
+  max-width: 100%;
+  width: 800px;
+  height: auto;
+}
+
+.game-instructions {
+  font-family: 'Mont-ExtraLight', sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   10. ADAPTATION MOBILE (RESPONSIVE)
+   ========================================================= */
+@media (max-width: 1024px) {
+  /* tablette : 2 par ligne */
+  main.gallery > .artwork-card { grid-column: span 3; }
+  main.gallery > :nth-child(10) { grid-column: 4 / span 3; }
+  main.gallery > :nth-child(4), main.gallery > :nth-child(5) { --rt: 0.0192; }
+  main.gallery > :nth-child(6), main.gallery > :nth-child(7) { --rt: 0.0189; }
+  main.gallery > :nth-child(8), main.gallery > :nth-child(9) { --rt: 0.0175; }
+  .eyes-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .gallery {
+    grid-template-columns: 1fr;
+    row-gap: 72px;
+  }
+  /* mobile : la peinture en haut, le cartel dessous */
+  .gallery > .artwork-card, .eyes-gallery .artwork-card {
+    grid-template-columns: 1fr;
+    --mf: 1;
+    grid-template-columns: 1fr;
+    grid-column: 1;
+    margin-top: 0 !important;
+    width: 100%;
+  }
+  .eyes-gallery { grid-template-columns: 1fr 1fr; }
+  main.gallery { grid-template-columns: 1fr; }
+  main.gallery > .artwork-card { grid-column: 1 !important; }
+  .artwork-media { margin-left: 0; clip-path: none; }
+  .eyes-gallery .artwork-card .artwork-media { margin: 0; width: 100%; }
+  .eyes-gallery .artwork-card .artwork-info { margin: 6px 0 0; }
+  .gallery > :nth-child(n+2) .artwork-media, .eyes-gallery .artwork-media { width: 80%; }
+  .artwork-card .artwork-info { margin: 4px 0 0; }
+  .strip {
+    --row: clamp(46px, 8.5vh, 76px);
+  }
+  .landing {
+    padding-top: 4px;
+  }
+  .hero-header {
+    padding-top: clamp(20px, 6vh, 56px);
+  }
+  .hero-title {
+    font-size: clamp(3.4rem, 25.5vw, 8rem);   /* 2 lignes : « WHERE » ≈ 3,45 × la police doit tenir dans la largeur */
+  }
+  .hero-logo-zone {
+    overflow: hidden;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    padding-top: 7vw;
+    max-height: calc(min(240px, 26vh) + 7vw);
+  }
+  .hero-gif-wrapper {
+    width: 150vw;
+    margin-left: 0;
+    flex: none;
+  }
+  .artwork-modal-container {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+/* =========================================================
+   INTRO : page blanche, le bonhomme dévoile le titre, le reste apparaît en fondu
+   ========================================================= */
+/* --e = position du bord révélé (px depuis la gauche du titre), --f = largeur du dégradé ; pilotés par le script,
+   le dégradé reste caché derrière le corps du bonhomme */
+body.intro .hero-title:not(.revealed) {
+  --e: 0px;
+  --f: 20px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--e) - var(--f)), transparent var(--e));
+          mask-image: linear-gradient(90deg, #000 calc(var(--e) - var(--f)), transparent var(--e));
+}
+body.intro header,
+body.intro .strip,
+body.intro .hero-subtitle,
+body.intro .hero-logo-zone,
+body.intro .promo-band,
+body.intro .gallery,
+body.intro .eyes-section {
+  opacity: 0;
+}
+header, .strip, .hero-subtitle, .hero-logo-zone, .promo-band, .gallery, .eyes-section {
+  transition: opacity 0.9s ease;
+}
+.intro-walker {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
